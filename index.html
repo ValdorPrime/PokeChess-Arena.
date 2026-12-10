@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>PokéChess Arena</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#090b12;--panel:#111622;--line:#252e40;--muted:#8b96aa;--cyan:#65e5ff;--gold:#f3c96b;--white:#e8edf7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1d3150 0,transparent 45%),var(--bg);color:var(--white);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+header{height:76px;border-bottom:1px solid #263247;background:#090d16d9;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,52px);position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:50%;border:2px solid var(--cyan);display:grid;place-items:center;box-shadow:0 0 22px #65e5ff55;font-size:22px}.brand h1{font:800 17px Orbitron,sans-serif;letter-spacing:1px;margin:0}.brand small{color:var(--muted);font-size:10px;letter-spacing:2px}
+.header-right{color:var(--muted);font-size:12px;letter-spacing:1px}.header-right b{color:var(--cyan)}
+main{max-width:1250px;margin:auto;padding:30px 20px 50px}.hero{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase}.hero h2{font:800 clamp(25px,4vw,39px) Orbitron,sans-serif;margin:8px 0}.hero p{margin:0;color:var(--muted);font-size:13px}.status{border:1px solid var(--line);background:#111827;padding:10px 14px;border-radius:10px;font-size:12px;color:var(--gold);white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}.game,.side-card{background:linear-gradient(145deg,#151d2b,#0e131e);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #0005}.game{padding:clamp(12px,2vw,22px)}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:12px}.turn{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px}.dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}.game-top span:last-child{font-size:11px;color:var(--muted)}
+.board-wrap{max-width:680px;margin:auto;position:relative}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #273448;border-radius:9px;overflow:hidden;box-shadow:0 14px 35px #0008}.square{position:relative;display:grid;place-items:center;cursor:pointer;min-width:0;user-select:none}.light{background:#d9d8ce}.dark{background:#657d89}.square.selected{background:#e4c35d!important}.square.move::after{content:"";width:24%;height:24%;border-radius:50%;background:#13202b77;position:absolute}.square.capture::after{content:"";position:absolute;inset:4px;border:4px solid #e7bb4e;border-radius:50%}.square.last{box-shadow:inset 0 0 0 4px #f4d36a88}.piece{width:88%;height:88%;object-fit:contain;z-index:1;filter:drop-shadow(0 3px 2px #0008);transition:transform .16s}.square:hover .piece{transform:scale(1.09)}.coords{position:absolute;font-size:9px;font-weight:800;pointer-events:none}.file{bottom:3px;right:5px;color:#26313a}.rank{top:3px;left:5px;color:#26313a}.board-note{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin:12px 2px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.btn,select{background:#1a2535;border:1px solid #34445b;color:#e9effa;padding:10px 13px;border-radius:9px;font:600 11px Inter;cursor:pointer}.btn:hover{border-color:var(--cyan);color:var(--cyan)}.btn.primary{background:linear-gradient(110deg,#1c839d,#285b91);border:0;color:white}.btn:disabled{opacity:.4;cursor:not-allowed}
+.side{display:grid;gap:14px}.side-card{padding:17px}.card-title{font:700 12px Orbitron,sans-serif;letter-spacing:1px;margin:0 0 14px}.team-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:13px}.team-tabs button{background:#0d1420;border:1px solid var(--line);color:var(--muted);padding:9px;border-radius:8px;font-size:11px}.team-tabs button.active{border-color:var(--cyan);color:var(--cyan)}.roster{display:grid;gap:8px}.mon{display:flex;align-items:center;gap:10px;padding:7px 8px;background:#0d1420;border:1px solid #202b3c;border-radius:10px}.mon img{width:42px;height:42px;object-fit:contain}.mon .name{font-size:12px;font-weight:700}.mon .role{font-size:10px;color:var(--muted);margin-top:3px}.mon .type{margin-left:auto;font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.log{max-height:160px;overflow:auto;display:grid;gap:6px}.log-row{font-size:11px;color:#b9c4d5;display:flex;justify-content:space-between;border-bottom:1px solid #202a39;padding-bottom:6px}.log-row span{color:var(--muted)}.empty{color:var(--muted);font-size:11px}.hint{font-size:11px;color:var(--muted);line-height:1.6}.footer{text-align:center;color:#687489;font-size:10px;margin-top:24px;letter-spacing:1px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.hero{align-items:start;flex-direction:column}.status{align-self:start}}
+@media(max-width:520px){header{height:64px}.header-right{display:none}main{padding:22px 10px 35px}.side{grid-template-columns:1fr}.board{border-width:3px}.game{padding:10px}.piece{width:94%;height:94%}.square.capture::after{border-width:2px}.controls .btn,select{flex:1}.hero h2{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="brand-mark">♞</div><div><h1>POKÉCHESS ARENA</h1><small>POKÉMON × CHESS</small></div></div><div class="header-right">ARENA <b>● ONLINE</b></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">Estrategia · Colección · Batalla</div><h2>El tablero está listo.</h2><p>Dirige a tus Pokémon, piensa cada movimiento y conquista la arena.</p></div><div class="status" id="gameStatus">● Tu turno · Blancas</div></section>
+<div class="layout">
+<section class="game">
+<div class="game-top"><div class="turn"><i class="dot"></i><span id="turnText">Juegan las blancas</span></div><span id="moveCount">MOVIMIENTO 1</span></div>
+<div class="board-wrap"><div class="board" id="board" aria-label="Tablero de ajedrez"></div><div class="board-note"><span>BLANCAS · ENTRENADOR</span><span>NEGRAS · CPU</span></div></div>
+<div class="controls"><button class="btn primary" id="newGame">Nueva partida</button><button class="btn" id="undo">↶ Deshacer</button><button class="btn" id="flip">⇅ Girar tablero</button><select id="difficulty" aria-label="Dificultad"><option value="easy">CPU · Fácil</option><option value="normal" selected>CPU · Normal</option><option value="hard">CPU · Experto</option></select></div>
+</section>
+<aside class="side">
+<section class="side-card"><h3 class="card-title">◈ IDENTIDAD DE LAS PIEZAS</h3><div class="team-tabs"><button class="active" id="whiteTab">BLANCAS</button><button id="blackTab">NEGRAS</button></div><div class="roster" id="roster"></div><p class="hint">Cada Pokémon representa una pieza clásica del ajedrez. En próximas versiones podrás personalizar tu equipo.</p></section>
+<section class="side-card"><h3 class="card-title">◷ HISTORIAL DE PARTIDA</h3><div class="log" id="history"><div class="empty">Los movimientos aparecerán aquí.</div></div><div style="height:12px"></div><h3 class="card-title">✦ CONSEJO</h3><p class="hint" id="tip">Controla el centro del tablero y protege a tu rey. Cada movimiento cuenta.</p></section>
+</aside>
+</div><div class="footer">POKÉCHESS ARENA · QUE COMIENCE EL DESAFÍO</div>
+</main>
+<script type="module">
+import { Chess } from 'https://esm.sh/chess.js@1.4.0';
+const $=id=>document.getElementById(id);
+const chess=new Chess();
+const sprites={w:{k:['Arceus',493],q:['Mewtwo',150],r:['Registeel',379],b:['Alakazam',65],n:['Lucario',448],p:['Eevee',133]},b:{k:['Dialga',483],q:['Giratina',487],r:['Bastiodon',411],b:['Metagross',376],n:['Houndoom',229],p:['Pawniard',624]}};
+const labels={k:'Rey',q:'Reina',r:'Torre',b:'Alfil',n:'Caballo',p:'Peón'};
+let selected=null,legal=[],flipped=false,side='w',history=[],busy=false;
+const img=(id)=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png';
+function render(){
+ const board=$('board');board.innerHTML='';
+ const matrix=chess.board();
+ for(let ri=0;ri<8;ri++)for(let ci=0;ci<8;ci++){
+  const r=flipped?7-ri:ri,c=flipped?7-ci:ci,sq=String.fromCharCode(97+c)+(8-r),piece=matrix[r][c];
+  const el=document.createElement('div');el.className='square '+((r+c)%2?'dark':'light');
+  if(selected===sq)el.classList.add('selected');
+  if(legal.some(m=>m.to===sq))el.classList.add(chess.get(sq)?'capture':'move');
+  if(history.length&&[history.at(-1).from,history.at(-1).to].includes(sq))el.classList.add('last');
+  if(piece){const im=document.createElement('img');im.className='piece';im.src=img(sprites[piece.color][piece.type][1]);im.alt=sprites[piece.color][piece.type][0];im.draggable=false;el.append(im)}
+  if(ci===0){const co=document.createElement('span');co.className='coords rank';co.textContent=8-r;el.append(co)}
+  if(r===7){const co=document.createElement('span');co.className='coords file';co.textContent=String.fromCharCode(97+c);el.append(co)}
+  el.addEventListener('click',()=>tap(sq));board.append(el);
+ }
+ $('turnText').textContent=chess.isGameOver()?'Partida terminada':chess.turn()==='w'?'Juegan las blancas':'Turno de la CPU';
+ $('moveCount').textContent='MOVIMIENTO '+(Math.floor(chess.history().length/2)+1);
+ $('gameStatus').textContent=chess.isCheckmate()?'♛ Jaque mate':chess.isDraw()?'＝ Empate':chess.isCheck()?'⚠ Jaque':chess.turn()==='w'?'● Tu turno · Blancas':'● CPU pensando';
+ $('undo').disabled=history.length===0;
+ renderHistory();
+}
+function tap(sq){
+ if(busy||chess.isGameOver()||chess.turn()!=='w')return;
+ const p=chess.get(sq);
+ if(selected&&legal.some(m=>m.to===sq)){
+  const move=chess.move({from:selected,to:sq,promotion:'q'});if(move){history.push(move);selected=null;legal=[];render();if(!chess.isGameOver())setTimeout(cpuMove,350)}return;
+ }
+ if(p&&p.color==='w'){selected=sq;legal=chess.moves({square:sq,verbose:true})}else{selected=null;legal=[]}
+ render();
+}
+function cpuMove(){
+ if(chess.isGameOver())return;busy=true;
+ const moves=chess.moves({verbose:true});if(!moves.length){busy=false;return}
+ let move;
+ const level=$('difficulty').value;
+ if(level==='easy'||Math.random()<(level==='normal'?.35:0.08)){move=moves[Math.floor(Math.random()*moves.length)]}
+ else{
+  const values={p:100,n:320,b:330,r:500,q:900,k:20000};
+  const scored=moves.map(m=>{let score=0;if(m.captured)score+=values[m.captured]*1.2;if(m.promotion)score+=800;if(m.san.includes('+'))score+=45;if(m.san.includes('#'))score+=100000;return {m,score:score+Math.random()*12}});
+  scored.sort((a,b)=>b.score-a.score);move=scored[0].m;
+ }
+ const made=chess.move({from:move.from,to:move.to,promotion:'q'});if(made)history.push(made);
+ busy=false;selected=null;legal=[];render();
+ if(chess.isCheck())$('tip').textContent='¡Cuidado! Tu rey está en jaque. Debes resolver la amenaza en tu próximo turno.';
+ else $('tip').textContent='Busca piezas desprotegidas y aprovecha las oportunidades de captura.';
+}
+function renderHistory(){
+ const el=$('history');const hs=chess.history();if(!hs.length){el.innerHTML='<div class="empty">Los movimientos aparecerán aquí.</div>';return}
+ el.innerHTML='';for(let i=0;i<hs.length;i+=2){const row=document.createElement('div');row.className='log-row';row.innerHTML='<span>'+(Math.floor(i/2)+1)+'.</span><b>'+hs[i]+'</b><b>'+(hs[i+1]||'…')+'</b>';el.append(row)}el.scrollTop=el.scrollHeight;
+}
+function showRoster(){
+ $('roster').innerHTML='';for(const [type,[name,id]] of Object.entries(sprites[side])){const row=document.createElement('div');row.className='mon';row.innerHTML='<img src="'+img(id)+'" alt=""><div><div class="name">'+name+'</div><div class="role">'+labels[type]+'</div></div><span class="type">'+type.toUpperCase()+'</span>';$('roster').append(row)}
+ $('whiteTab').classList.toggle('active',side==='w');$('blackTab').classList.toggle('active',side==='b');
+}
+$('whiteTab').onclick=()=>{side='w';showRoster()};$('blackTab').onclick=()=>{side='b';showRoster()};
+$('newGame').onclick=()=>{chess.reset();history=[];selected=null;legal=[];busy=false;render();$('tip').textContent='Controla el centro del tablero y protege a tu rey. Cada movimiento cuenta.'};
+$('undo').onclick=()=>{if(!history.length||busy)return;chess.undo();history.pop();if(chess.turn()==='b'&&history.length){chess.undo();history.pop()}selected=null;legal=[];render()};
+$('flip').onclick=()=>{flipped=!flipped;render()};
+showRoster();render();
+</script>
+</body></html>
