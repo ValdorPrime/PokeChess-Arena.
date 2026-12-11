@@ -179,7 +179,7 @@ function openOnline(){
  $('roomInfo').classList.add('hide');
  $('joinInfo').textContent=room?'Tienes una invitación. Escribe tu nombre y pulsa «Unirme a la partida».':'Crea una sala o únete mediante el enlace de tu amigo.';
 }
-function closePeer(){try{conn?.close()}catch(e){}try{peer?.destroy()}catch(e){}conn=null;peer=null;roomReady=false;mpSelecting=false;mpStarted=false}
+function closePeer(){try{conn?.close()}catch(e){}try{peer?.destroy()}catch(e){}conn=null;peer=null;roomReady=false;mpSelecting=false;mpStarted=false;if(typeof roomCreated!=='undefined')roomCreated=false;if(typeof hostRoomId!=='undefined')hostRoomId=null;if(typeof reconnectingRoom!=='undefined')reconnectingRoom=false}
 function getPlayerName(){const n=$('playerName').value.trim().replace(/[^a-zA-Z0-9 _.-]/g,'').slice(0,18);if(n.length<2){$('joinInfo').textContent='Escribe un nombre de al menos 2 caracteres.';return ''}playerName=n;localStorage.setItem('pokechess_name',n);return n}
 function showRoomLink(id){const link=location.origin+location.pathname+'?join='+encodeURIComponent(id);$('roomInfo').classList.remove('hide');$('roomInfo').innerHTML='<b>✦ Sala creada · Esperando a tu amigo</b><div class="roomlink">'+link+'</div><button class="btn primary" id="copyRoom" style="width:100%;margin-top:10px">Copiar enlace de invitación</button>';$('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copyRoom').textContent='✓ Enlace copiado'}catch(e){$('joinInfo').textContent='Mantén pulsado el enlace para copiar el enlace de invitación.'}}}
 function showOnlineSelection(){
