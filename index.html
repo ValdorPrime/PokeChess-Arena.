@@ -67,36 +67,9 @@ main{max-width:1450px;padding:28px 22px}
 <main><section class="hero"><div><div class="eyebrow">ESTRATEGIA · COLECCIÓN · BATALLA</div><h1>Tu equipo. Tu estrategia.</h1><p>Elige tus Pokémon y domina el tablero tridimensional.</p></div><div class="status" id="status">Configura tu equipo para comenzar</div></section>
 <div class="layout"><section class="panel game"><div class="bar"><b id="turn" style="font-size:12px">Esperando partida</b><div style="display:flex;gap:7px"><div class="clock" id="wc"><small>BLANCAS</small><span id="wt">10:00</span></div><div class="clock" id="bc"><small>CPU</small><span id="bt">10:00</span></div></div></div><div id="board3d"><div class="hintdrag">Arrastra para girar · Pellizca para acercar</div></div><div class="controls"><button class="btn primary" id="choose">Elegir Pokémon / Nueva partida</button><button class="btn" id="center">◎ Centrar cámara</button><button class="btn" id="multiplayer">♟ Jugar con amigo</button><select id="difficulty"><option value="easy">CPU · Fácil</option><option value="normal" selected>CPU · Normal</option><option value="hard">CPU · Experto</option></select></div></section>
 <aside class="side"><section class="panel"><h3>◈ EQUIPOS DE LA ARENA</h3><div class="tabs"><button class="active" id="tabw">BLANCAS</button><button id="tabb">NEGRAS</button></div><div class="roster" id="roster"></div><p class="muted">Cada Pokémon ocupa una clase de pieza de ajedrez.</p></section><section class="panel" style="padding:15px"><h3>◷ HISTORIAL</h3><div class="log" id="history"><p class="muted">La partida aún no comienza.</p></div><h3 style="margin-top:14px">✦ CONSEJO</h3><p class="muted" id="tip">Selecciona una pieza para iluminar todas sus casillas legales.</p></section></aside></div><div class="footer">POKÉCHESS ARENA · CADA MOVIMIENTO CUENTA</div></main>
-<div id="intro"><div class="introcard"><div class="introball"></div><div class="eyebrow">POKÉMON × CHESS</div><h1>POKÉCHESS<br>ARENA</h1><p>Un campo de batalla donde cada movimiento cuenta. Elige a tus Pokémon, prepara tu estrategia y conquista la arena.</p><button type="button" class="introenter" id="enterArena" onclick="(function(){var intro=document.getElementById('intro');var setup=document.getElementById('setup');var online=document.getElementById('onlineModal');if(intro)intro.classList.add('hide');if(new URLSearchParams(location.search).has('join')){if(setup)setup.classList.add('hide');if(online)online.classList.remove('hide');var j=document.getElementById('joinRoom');if(j)j.style.display='block';}else if(setup){setup.classList.remove('hide');var status=document.getElementById('status');if(status)status.textContent='Configura tus equipos para comenzar';}})()">ENTRAR A LA ARENA →</button></div></div>
+<div id="intro"><div class="introcard"><div class="introball"></div><div class="eyebrow">POKÉMON × CHESS</div><h1>POKÉCHESS<br>ARENA</h1><p>Un campo de batalla donde cada movimiento cuenta. Elige a tus Pokémon, prepara tu estrategia y conquista la arena.</p><button class="introenter" id="enterArena">ENTRAR A LA ARENA →</button></div></div>
 <div class="overlay" id="setup"><div class="setup"><h2>Configura tus equipos</h2><p>Personaliza las seis piezas de ambos bandos antes de comenzar.</p><div class="teams"><div class="team"><h3>✦ BLANCAS · TÚ</h3><div id="picksw"></div></div><div class="team"><h3>✦ NEGRAS · CPU</h3><div id="picksb"></div></div></div><div class="setupfoot"><label>Tiempo por jugador <select id="limit"><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="600" selected>10 minutos</option><option value="900">15 minutos</option><option value="1800">30 minutos</option></select></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="setupOnline">♟ Jugar con amigo</button><button class="btn primary" id="start">Comenzar partida →</button></div></div></div></div>
-<div class="overlay hide" id="onlineSelect" style="z-index:16"><div class="setup onlinebox"></div></div>
 <div class="overlay hide" id="onlineModal" style="z-index:15"><div class="setup onlinebox"><h2>Jugar con un amigo</h2><p>Sin cuentas ni contraseñas. Elige un nombre y crea una sala o entra con un enlace de invitación.</p><label class="online-label">Tu nombre de jugador</label><input id="playerName" maxlength="18" placeholder="Ej. ValdorPrime" autocomplete="nickname"><div class="online-actions"><button class="btn primary" id="createRoom">＋ Crear sala</button><button class="btn" id="joinRoom">↗ Unirme a una sala</button></div><div id="roomInfo" class="roominfo hide"></div><div id="joinInfo" class="muted">Al crear una sala recibirás un enlace para compartir. Tu amigo solo tendrá que abrirlo.</div><div class="online-bottom"><button class="btn" id="closeOnline">Cerrar</button></div></div></div>
-<script>
-/* Entrada de emergencia: no depende de Three.js, PeerJS ni del módulo principal. */
-(function(){
-  const enter = document.getElementById('enterArena');
-  if (!enter) return;
-  enter.addEventListener('click', function(){
-    const intro = document.getElementById('intro');
-    const setup = document.getElementById('setup');
-    const online = document.getElementById('onlineModal');
-    if (intro) intro.classList.add('hide');
-    const join = new URLSearchParams(window.location.search).get('join');
-    if (join && online) {
-      if (setup) setup.classList.add('hide');
-      online.classList.remove('hide');
-      const info = document.getElementById('joinInfo');
-      if (info) info.textContent = 'Tienes una invitación. Escribe tu nombre y pulsa «Unirme a la partida».';
-      const joinButton = document.getElementById('joinRoom');
-      if (joinButton) joinButton.style.display = 'block';
-    } else if (setup) {
-      setup.classList.remove('hide');
-      const status = document.getElementById('status');
-      if (status) status.textContent = 'Configura tus equipos para comenzar';
-    }
-  }, {once:true});
-})();
-</script>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -108,7 +81,7 @@ const dex=[['Arceus',493],['Mewtwo',150],['Mew',151],['Lugia',249],['Ho-Oh',250]
 const roles=[['k','Rey'],['q','Reina'],['r','Torre'],['b','Alfil'],['n','Caballo'],['p','Peón']];
 const team={w:{k:493,q:150,r:379,b:65,n:448,p:133},b:{k:483,q:487,r:411,b:376,n:229,p:624}};
 const chess=new Chess();let selected=null,moves=[],hist=[],last=[],busy=false,started=false,ended=false,clock={w:600,b:600},timer=null,active='w',rosterSide='w';
-let onlineMode=false,localColor='w',peer=null,conn=null,hostReady=false,guestReady=false,playerName=localStorage.getItem('pokechess_name')||'',opponentName='Amigo',roomHost=false,roomReady=false;
+let onlineMode=false,localColor='w',peer=null,conn=null,playerName=localStorage.getItem('pokechess_name')||'',opponentName='Amigo',roomHost=false,roomReady=false;
 const art=id=>'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+id+'.png',poke=id=>dex.find(x=>x[1]===+id)?.[0]||'Pokémon';
 function picks(){for(const c of ['w','b']){const host=$('picks'+c);host.innerHTML='';for(const [r,label] of roles){const row=document.createElement('div');row.className='pick';const l=document.createElement('label');l.textContent=label;const s=document.createElement('select');for(const [n,id] of dex){const o=new Option(n,id,id===team[c][r],id===team[c][r]);s.add(o)}s.onchange=()=>team[c][r]=+s.value;row.append(l,s);host.append(row)}}}
 function roster(){const el=$('roster');el.innerHTML='';for(const [r,label] of roles){const id=team[rosterSide][r],d=document.createElement('div');d.className='mon';d.innerHTML='<img src="'+art(id)+'"><div><b>'+poke(id)+'</b><small>'+label+'</small></div><em>'+r.toUpperCase()+'</em>';el.append(d)}$('tabw').classList.toggle('active',rosterSide==='w');$('tabb').classList.toggle('active',rosterSide==='b')}
@@ -192,7 +165,7 @@ function startClock(c){stopClock();active=c;timer=setInterval(()=>{clock[c]=Math
 function newGame(){stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];busy=false;ended=false;started=true;let t=+$('limit').value;clock={w:t,b:t};$('setup').classList.add('hide');roster();draw(true);startClock('w');$('tip').textContent='Controla el centro y protege a tu rey. ¡Buena partida!'}
 $('start').onclick=newGame;$('setupOnline').onclick=()=>{ $('setup').classList.add('hide');openOnline() };
 $('choose').onclick=()=>{onlineMode=false;localColor='w';closePeer();$('difficulty').disabled=false;stopClock();$('setup').classList.remove('hide');picks()};$('center').onclick=()=>{camera.position.set(0,10.5,12.5);orbit.target.set(0,0,0);orbit.update()};
-$('enterArena').onclick=()=>{$('intro').classList.add('hide');if(new URLSearchParams(location.search).has('join')){$('setup').classList.add('hide');openOnline()}else{picks();$('setup').classList.remove('hide');$('status').textContent='Configura tus equipos para comenzar'}};
+$('enterArena').onclick=()=>{$('intro').classList.add('hide');if(new URLSearchParams(location.search).has('join'))openOnline()};
 init();draw();ui();
 
 // MULTIJUGADOR P2P: sin cuentas ni base de datos. PeerJS solo señaliza la conexión.
@@ -229,34 +202,20 @@ function bindRoomConnection(c,isHost){
 }
 $('multiplayer').onclick=openOnline;
 $('closeOnline').onclick=()=>$('onlineModal').classList.add('hide');
-function showOnlineSelection(color){
- const overlay=$('onlineSelect');overlay.classList.remove('hide');const own=color==='w'?'Blancas':'Negras';
- overlay.innerHTML='<div class="setup onlinebox"><h2>Prepara tu equipo</h2><p>Estás jugando con <b>'+own+'</b>. Elige un Pokémon para cada tipo de pieza. La partida empezará cuando ambos confirmen.</p><div id="onlinePicks"></div><div id="onlineReadyInfo" class="muted">Tu rival también está eligiendo sus Pokémon…</div><button class="btn primary" id="confirmOnlineTeam" style="width:100%;margin-top:14px">Confirmar mi equipo</button></div>';
- const host=$('onlinePicks'),draft={...team[color]};
- for(const [r,label] of roles){const row=document.createElement('div');row.className='pick';const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');for(const [name,id] of dex){const opt=new Option(name,id,id===draft[r],id===draft[r]);sel.add(opt)}sel.onchange=()=>draft[r]=+sel.value;row.append(l,sel);host.append(row)}
- $('confirmOnlineTeam').onclick=()=>{$('confirmOnlineTeam').disabled=true;$('confirmOnlineTeam').textContent='✓ Equipo confirmado';$('onlineReadyInfo').textContent='Equipo confirmado. Esperando a tu rival…';if(color==='w'){team.w={...draft};hostReady=true;if(conn)conn.send({type:'team',color:'w',team:team.w});if(guestReady)beginOnlineMatch()}else{team.b={...draft};guestReady=true;if(conn)conn.send({type:'team',color:'b',team:team.b})}};
-}
-function beginOnlineMatch(){if(!roomHost||!hostReady||!guestReady)return;if(conn)conn.send({type:'start',white:team.w,black:team.b,hostName:playerName,guestName:opponentName});chess.reset();hist=[];last=[];clock={w:600,b:600};active='w';startOnlineBoard('w');sendRoomState()}
-function closePeer(){try{conn?.close()}catch(e){}try{peer?.destroy()}catch(e){}conn=null;peer=null;roomReady=false}
-function getPlayerName(){const n=$('playerName').value.trim().replace(/[^a-zA-Z0-9 _.-]/g,'').slice(0,18);if(n.length<2){$('joinInfo').textContent='Escribe un nombre de al menos 2 caracteres.';return ''}playerName=n;localStorage.setItem('pokechess_name',n);return n}
-function sendRoomState(){if(conn&&roomHost)conn.send({type:'state',fen:chess.fen(),history:chess.history(),last,clock,active,ended,hostName:playerName,guestName:opponentName})}
-function showRoomLink(id){const link=location.origin+location.pathname+'?join='+encodeURIComponent(id);$('roomInfo').classList.remove('hide');$('roomInfo').innerHTML='<b>✦ Sala creada · Esperando a tu amigo</b><div class="roomlink">'+link+'</div><button class="btn primary" id="copyRoom" style="width:100%;margin-top:10px">Copiar enlace de invitación</button>'; $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copyRoom').textContent='✓ Enlace copiado'}catch(e){$('roomInfo').querySelector('.roomlink').textContent=link;$('joinInfo').textContent='Mantén pulsado el enlace para copiarlo.'}}}
-function startOnlineBoard(color){onlineMode=true;localColor=color;started=true;ended=false;busy=false;selected=null;moves=[];$('setup').classList.add('hide');$('onlineModal').classList.add('hide');$('onlineSelect').classList.add('hide');$('difficulty').disabled=true;$('difficulty').value='normal';$('choose').textContent='Nueva partida local';$('status').textContent=color==='w'?'Sala lista · Eres blancas':'Conectado · Eres negras';$('wc').querySelector('small').textContent=color==='w'?playerName:opponentName;$('bc').querySelector('small').textContent=color==='b'?playerName:opponentName;$('tip').textContent='Partida online: espera tu turno y mueve tus Pokémon.';roster();draw(true);startClock(chess.turn())}
-function bindRoomConnection(c,isHost){
- conn=c;roomHost=isHost;c.on('open',()=>{if(!isHost){c.send({type:'hello',name:playerName});$('joinInfo').textContent='Conectado. Esperando a que el anfitrión te habilite la selección…'}});
- c.on('data',msg=>{if(!msg||typeof msg!=='object')return;
- if(isHost&&msg.type==='hello'){opponentName=String(msg.name||'Amigo').slice(0,18);roomReady=true;$('joinInfo').textContent=opponentName+' se conectó. ¡Ahora ambos pueden elegir sus Pokémon!';const b=$('roomInfo').querySelector('b');if(b)b.textContent='✦ '+opponentName+' conectado';conn.send({type:'selection',hostName:playerName});showOnlineSelection('w')}
- else if(isHost&&msg.type==='team'&&msg.color==='b'&&msg.team){team.b={...team.b,...msg.team};guestReady=true;if(hostReady)beginOnlineMatch();else $('onlineReadyInfo').textContent='Tu rival ya confirmó. Esperando tu confirmación…'}
- else if(!isHost&&msg.type==='selection'){opponentName=String(msg.hostName||'Anfitrión');showOnlineSelection('b')}
- else if(!isHost&&msg.type==='start'){team.w={...team.w,...msg.white};team.b={...team.b,...msg.black};chess.reset();hist=[];last=[];clock={w:600,b:600};active='w';startOnlineBoard('b')}
- else if(!isHost&&msg.type==='state'&&typeof msg.fen==='string'){try{chess.load(msg.fen);hist=Array.isArray(msg.history)?msg.history.map(x=>x):[];last=Array.isArray(msg.last)?msg.last:[];clock=msg.clock||clock;ended=!!msg.ended;draw();if(!ended)startClock(chess.turn());else stopClock()}catch(e){$('joinInfo').textContent='No se pudo sincronizar el tablero.'}}
- else if(isHost&&msg.type==='move'&&typeof msg.from==='string'&&typeof msg.to==='string'&&chess.turn()==='b'&&!ended){const m=chess.move({from:msg.from,to:msg.to,promotion:'q'});if(m){hist.push(m);last=[m.from,m.to];draw();finish();if(!ended)startClock('w');sendRoomState()}}
+$('createRoom').onclick=()=>{
+ const n=getPlayerName();if(!n)return;closePeer();roomHost=true;onlineMode=true;localColor='w';$('joinInfo').textContent='Creando sala segura…';
+ peer=new Peer();
+ peer.on('open',id=>{
+  startOnlineBoard('w');$('status').textContent='Sala lista · Esperando rival';showRoomLink(id);
  });
- c.on('close',()=>{$('status').textContent='Amigo desconectado';$('tip').textContent='La conexión se cerró. Puedes volver a compartir una sala.';stopClock()});
- c.on('error',e=>{$('joinInfo').textContent='Error de conexión: '+(e.type||'intenta de nuevo')});
-}
-$('multiplayer').onclick=openOnline;$('closeOnline').onclick=()=>$('onlineModal').classList.add('hide');
-$('createRoom').onclick=()=>{const n=getPlayerName();if(!n)return;closePeer();roomHost=true;onlineMode=true;hostReady=false;guestReady=false;opponentName='Amigo';$('joinInfo').textContent='Creando sala…';peer=new Peer();peer.on('open',id=>{$('joinInfo').textContent='Sala creada. Comparte el enlace y espera a que tu amigo se conecte. Después ambos elegirán sus Pokémon.';showRoomLink(id)});peer.on('connection',c=>{if(conn){c.close();return}bindRoomConnection(c,true)});peer.on('error',e=>{$('joinInfo').textContent='No se pudo crear la sala ('+(e.type||'error')+'). Inténtalo otra vez.'})};
-$('joinRoom').onclick=()=>{const n=getPlayerName();if(!n)return;const room=new URLSearchParams(location.search).get('join');if(!room){$('joinInfo').textContent='Abre el enlace de invitación que te compartió tu amigo.';return}closePeer();roomHost=false;onlineMode=true;hostReady=false;guestReady=false;$('joinInfo').textContent='Conectando con la sala…';peer=new Peer();peer.on('open',()=>{const c=peer.connect(room,{reliable:true});bindRoomConnection(c,false)});peer.on('error',e=>{$('joinInfo').textContent='No se pudo conectar ('+(e.type||'error')+'). Comprueba que el anfitrión siga en la sala.'})};
+ peer.on('connection',c=>{if(conn){c.close();return}bindRoomConnection(c,true)});
+ peer.on('error',e=>{$('joinInfo').textContent='No se pudo crear la sala ('+(e.type||'error')+'). Inténtalo otra vez.'});
+};
+$('joinRoom').onclick=()=>{
+ const n=getPlayerName();if(!n)return;const room=new URLSearchParams(location.search).get('join');if(!room){$('joinInfo').textContent='Abre el enlace de invitación que te compartió tu amigo.';return}
+ closePeer();roomHost=false;onlineMode=true;localColor='b';$('joinInfo').textContent='Conectando con la sala…';peer=new Peer();
+ peer.on('open',()=>{const c=peer.connect(room,{reliable:true});bindRoomConnection(c,false);c.on('open',()=>{c.send({type:'hello',name:playerName});startOnlineBoard('b');$('status').textContent='Conectado · Esperando tablero'})});
+ peer.on('error',e=>{$('joinInfo').textContent='No se pudo conectar ('+(e.type||'error')+'). Comprueba que el anfitrión siga en la sala.'});
+};
 
 </script></body></html>
