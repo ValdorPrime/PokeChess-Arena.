@@ -166,7 +166,7 @@ function startClock(c){stopClock();active=c;timer=setInterval(()=>{clock[c]=Math
 function newGame(){stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];busy=false;ended=false;started=true;let t=+$('limit').value;clock={w:t,b:t};$('setup').classList.add('hide');roster();draw(true);startClock('w');$('tip').textContent='Controla el centro y protege a tu rey. ¡Buena partida!'}
 $('start').onclick=newGame;$('setupOnline').onclick=()=>{ $('setup').classList.add('hide');openOnline() };
 $('choose').onclick=()=>{onlineMode=false;localColor='w';closePeer();$('difficulty').disabled=false;stopClock();$('setup').classList.remove('hide');picks()};$('center').onclick=()=>{camera.position.set(0,10.5,12.5);orbit.target.set(0,0,0);orbit.update()};
-$('enterArena').onclick=()=>{$('intro').classList.add('hide');if(new URLSearchParams(location.search).has('join'))openOnline()};
+$('enterArena').onclick=()=>{$('intro').classList.add('hide');if(new URLSearchParams(location.search).has('join')){$('setup').classList.add('hide');openOnline()}else{picks();$('setup').classList.remove('hide');$('status').textContent='Configura tus equipos para comenzar'}};
 init();draw();ui();
 
 // MULTIJUGADOR P2P: sin cuentas ni base de datos. PeerJS solo señaliza la conexión.
