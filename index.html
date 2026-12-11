@@ -61,7 +61,7 @@ main{max-width:1450px;padding:28px 22px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}#board3d{height:min(84vw,700px)}}
 @media(max-width:540px){header{height:62px}main{padding:18px 10px}.hero{margin-bottom:14px}.hero h1{font-size:25px}.status{margin-top:10px}.game{padding:9px}.bar{align-items:center}.clock{min-width:73px;padding:7px 8px}.clock small{font-size:8px}#board3d{height:calc(100vw - 12px);min-height:290px;max-height:510px;border-radius:12px}.side{grid-template-columns:1fr}.side section{padding:15px}.controls .btn,.controls select{flex:1 1 42%;min-height:42px}.teams{gap:10px}.setup{padding:16px}.setup h2{font-size:20px}.pick{grid-template-columns:62px 1fr}.setupfoot label{width:100%}.setupfoot label select{width:100%;margin-top:6px}}
 
-.onlinebox{width:min(520px,100%)}.online-label{display:block;font-size:11px;color:#a9c3c5;margin:12px 0 6px}.onlinebox input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #42646a;background:#08171d;color:#effff8;font:600 14px Inter;outline:none}.onlinebox input:focus{border-color:#82e7cb;box-shadow:0 0 0 3px #82e7cb22}.online-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.roominfo{margin-top:14px;padding:13px;border:1px solid #467a69;background:#0b2924;border-radius:11px;overflow-wrap:anywhere}.roominfo b{display:block;color:#9bf0cd;margin-bottom:7px}.roomlink{font-size:11px;color:#d7f8ec;line-height:1.6}.online-bottom{display:flex;justify-content:flex-end;margin-top:14px}.onlinebox .muted{margin-top:12px}@media(max-width:520px){.online-actions{grid-template-columns:1fr}.onlinebox{padding:17px}}
+.onlinebox{width:min(520px,100%)}.online-label{display:block;font-size:11px;color:#a9c3c5;margin:12px 0 6px}.onlinebox input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #42646a;background:#08171d;color:#effff8;font:600 14px Inter;outline:none}.onlinebox input:focus{border-color:#82e7cb;box-shadow:0 0 0 3px #82e7cb22}.online-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.roominfo{margin-top:14px;padding:13px;border:1px solid #467a69;background:#0b2924;border-radius:11px;overflow-wrap:anywhere}.roominfo b{display:block;color:#9bf0cd;margin-bottom:7px}.roomlink{font-size:11px;color:#d7f8ec;line-height:1.6}.online-bottom{display:flex;justify-content:flex-end;margin-top:14px}.onlinebox .muted{margin-top:12px}.team.mp-hidden{display:none!important}@media(max-width:520px){.online-actions{grid-template-columns:1fr}.onlinebox{padding:17px}}
 </style></head><body>
 <header><div class="brand"><div class="logo">♞</div><div><b>POKÉCHESS ARENA</b><small>POKÉMON × CHESS</small></div></div><span>● ARENA ONLINE</span></header>
 <main><section class="hero"><div><div class="eyebrow">ESTRATEGIA · COLECCIÓN · BATALLA</div><h1>Tu equipo. Tu estrategia.</h1><p>Elige tus Pokémon y domina el tablero tridimensional.</p></div><div class="status" id="status">Configura tu equipo para comenzar</div></section>
@@ -163,59 +163,134 @@ function clocks(){$('wt').textContent=fmt(clock.w);$('bt').textContent=fmt(clock
 function stopClock(){if(timer)clearInterval(timer);timer=null}
 function startClock(c){stopClock();active=c;timer=setInterval(()=>{clock[c]=Math.max(0,clock[c]-1);clocks();if(!clock[c]){ended=true;stopClock();$('status').textContent=c==='w'?'Tiempo agotado · Gana CPU':'Tiempo agotado · ¡Ganaste!';ui()}},1000);clocks()}
 function newGame(){stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];busy=false;ended=false;started=true;let t=+$('limit').value;clock={w:t,b:t};$('setup').classList.add('hide');roster();draw(true);startClock('w');$('tip').textContent='Controla el centro y protege a tu rey. ¡Buena partida!'}
-$('start').onclick=newGame;$('setupOnline').onclick=()=>{ $('setup').classList.add('hide');openOnline() };
+$('start').onclick=()=>{if(onlineMode&&mpSelecting){confirmOnlineSelection()}else newGame()};$('setupOnline').onclick=()=>{ $('setup').classList.add('hide');openOnline() };
 $('choose').onclick=()=>{onlineMode=false;localColor='w';closePeer();$('difficulty').disabled=false;stopClock();$('setup').classList.remove('hide');picks()};$('center').onclick=()=>{camera.position.set(0,10.5,12.5);orbit.target.set(0,0,0);orbit.update()};
 $('enterArena').onclick=()=>{$('intro').classList.add('hide');if(new URLSearchParams(location.search).has('join'))openOnline()};
 init();draw();ui();
 
-// MULTIJUGADOR P2P: sin cuentas ni base de datos. PeerJS solo señaliza la conexión.
+// MULTIJUGADOR P2P: sala de espera -> selección individual -> inicio sincronizado.
+let mpSelecting=false,mpLocalConfirmed=false,mpGuestSelection=null,mpHostSelection=null,mpStarted=false;
 function openOnline(){
  $('onlineModal').classList.remove('hide');
  $('playerName').value=playerName;
  const room=new URLSearchParams(location.search).get('join');
  $('joinRoom').style.display=room?'block':'none';
  $('joinRoom').textContent=room?'↗ Unirme a la partida':'↗ Unirme a una sala';
- if(room)$('joinInfo').textContent='Tienes una invitación. Escribe tu nombre y pulsa «Unirme a la partida».';
+ $('roomInfo').classList.add('hide');
+ $('joinInfo').textContent=room?'Tienes una invitación. Escribe tu nombre y pulsa «Unirme a la partida».':'Crea una sala o únete mediante el enlace de tu amigo.';
 }
-function closePeer(){try{conn?.close()}catch(e){}try{peer?.destroy()}catch(e){}conn=null;peer=null;roomReady=false}
+function closePeer(){try{conn?.close()}catch(e){}try{peer?.destroy()}catch(e){}conn=null;peer=null;roomReady=false;mpSelecting=false;mpStarted=false}
 function getPlayerName(){const n=$('playerName').value.trim().replace(/[^a-zA-Z0-9 _.-]/g,'').slice(0,18);if(n.length<2){$('joinInfo').textContent='Escribe un nombre de al menos 2 caracteres.';return ''}playerName=n;localStorage.setItem('pokechess_name',n);return n}
-function sendRoomState(){if(conn&&roomHost)conn.send({type:'state',fen:chess.fen(),history:chess.history(),last,clock,active,ended,hostName:playerName,guestName:opponentName})}
-function showRoomLink(id){const link=location.origin+location.pathname+'?join='+encodeURIComponent(id);$('roomInfo').classList.remove('hide');$('roomInfo').innerHTML='<b>✦ Sala creada · Esperando a tu amigo</b><div class="roomlink">'+link+'</div><button class="btn primary" id="copyRoom" style="width:100%;margin-top:10px">Copiar enlace de invitación</button>'; $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copyRoom').textContent='✓ Enlace copiado'}catch(e){$('roomInfo').querySelector('.roomlink').textContent=link;$('joinInfo').textContent='Mantén pulsado el enlace para copiarlo.'}}}
-function startOnlineBoard(color){onlineMode=true;localColor=color;started=true;ended=false;busy=false;selected=null;moves=[];$('setup').classList.add('hide');$('onlineModal').classList.add('hide');$('difficulty').disabled=true;$('difficulty').value='normal';$('choose').textContent='Nueva partida local';$('status').textContent=color==='w'?'Sala creada · Eres blancas':'Conectado · Eres negras';$('wc').querySelector('small').textContent=color==='w'?playerName:'RIVAL';$('bc').querySelector('small').textContent=color==='b'?playerName:'RIVAL';$('tip').textContent='Partida online: espera tu turno y mueve tus Pokémon.';roster();draw(true);if(chess.turn()===color)startClock(color);else startClock(chess.turn())}
+function showRoomLink(id){const link=location.origin+location.pathname+'?join='+encodeURIComponent(id);$('roomInfo').classList.remove('hide');$('roomInfo').innerHTML='<b>✦ Sala creada · Esperando a tu amigo</b><div class="roomlink">'+link+'</div><button class="btn primary" id="copyRoom" style="width:100%;margin-top:10px">Copiar enlace de invitación</button>';$('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copyRoom').textContent='✓ Enlace copiado'}catch(e){$('joinInfo').textContent='Mantén pulsado el enlace para copiar el enlace de invitación.'}}}
+function showOnlineSelection(){
+ if(mpSelecting||mpStarted)return;
+ mpSelecting=true;mpLocalConfirmed=false;
+ $('onlineModal').classList.add('hide');
+ $('setup').classList.remove('hide');
+ $('setup').querySelector('h2').textContent='Elige tus Pokémon';
+ $('setup').querySelector(':scope > p').textContent='Selecciona las seis piezas de tu bando. La partida comenzará cuando ambos confirmen.';
+ $('picksw').closest('.team').classList.toggle('mp-hidden',localColor!=='w');
+ $('picksb').closest('.team').classList.toggle('mp-hidden',localColor!=='b');
+ $('setupOnline').classList.add('hide');
+ $('start').textContent='Confirmar selección ✓';
+ $('start').disabled=false;
+ $('status').textContent='Elige tus Pokémon · '+(localColor==='w'?'Blancas':'Negras');
+ $('tip').textContent='Solo eliges las piezas de tu color. Esperarás aquí hasta que el otro jugador confirme.';
+ picks();
+}
+function resetSelectionView(){
+ $('picksw').closest('.team').classList.remove('mp-hidden');
+ $('picksb').closest('.team').classList.remove('mp-hidden');
+ $('setupOnline').classList.remove('hide');
+ $('setup').querySelector('h2').textContent='Configura tus equipos';
+ $('setup').querySelector(':scope > p').textContent='Personaliza las seis piezas de ambos bandos antes de comenzar.';
+ $('start').textContent='Comenzar partida →';
+ $('start').disabled=false;
+}
+function teamCopy(){return {w:{...team.w},b:{...team.b}}}
+function confirmOnlineSelection(){
+ if(!mpSelecting||mpLocalConfirmed)return;
+ mpLocalConfirmed=true;
+ $('start').disabled=true;
+ $('start').textContent='✓ Selección confirmada';
+ $('status').textContent='Selección confirmada · Esperando al rival';
+ $('tip').textContent='Tu selección está lista. La partida empezará cuando ambos jugadores confirmen.';
+ if(roomHost){
+  mpHostSelection={...team.w};
+  if(conn)conn.send({type:'host_selection',team:mpHostSelection});
+  maybeStartOnlineMatch();
+ }else if(conn){
+  conn.send({type:'guest_selection',team:{...team.b}});
+ }
+}
+function maybeStartOnlineMatch(){
+ if(!roomHost||!mpLocalConfirmed||!mpGuestSelection||mpStarted)return;
+ const teams={w:mpHostSelection,b:mpGuestSelection};
+ const seconds=+$('limit').value||600;
+ mpStarted=true;
+ if(conn)conn.send({type:'match_start',teams,seconds,hostName:playerName,guestName:opponentName});
+ launchOnlineMatch(teams,seconds,'w');
+}
+function launchOnlineMatch(teams,seconds,color){
+ team.w={...teams.w};team.b={...teams.b};
+ onlineMode=true;localColor=color;roomHost=color==='w';mpStarted=true;mpSelecting=false;
+ stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];busy=false;ended=false;started=true;
+ clock={w:seconds,b:seconds};active='w';
+ resetSelectionView();
+ $('setup').classList.add('hide');$('onlineModal').classList.add('hide');
+ $('difficulty').disabled=true;$('choose').textContent='Nueva partida local';
+ $('wc').querySelector('small').textContent=color==='w'?playerName:opponentName;
+ $('bc').querySelector('small').textContent=color==='b'?playerName:opponentName;
+ $('status').textContent='Partida online · '+(color==='w'?'Juegas con blancas':'Juegas con negras');
+ $('tip').textContent='La partida está sincronizada. Espera tu turno para mover.';
+ roster();draw(true);startClock(chess.turn());
+}
 function bindRoomConnection(c,isHost){
  conn=c;roomHost=isHost;
- c.on('open',()=>{
-  if(isHost){roomReady=true;opponentName='Amigo';$('status').textContent='Amigo conectado';sendRoomState();$('joinInfo').textContent='¡Tu amigo se ha conectado! Tú juegas con blancas.'}
-  else{$('joinInfo').textContent='Conexión establecida. Esperando el tablero…'}
- });
+ c.on('open',()=>{if(isHost){roomReady=true;$('status').textContent='Amigo conectado · Preparando selección';}else{$('joinInfo').textContent='Conexión establecida. Esperando al anfitrión…';c.send({type:'hello',name:playerName})}});
  c.on('data',msg=>{
   if(!msg||typeof msg!=='object')return;
-  if(isHost&&msg.type==='hello'){opponentName=String(msg.name||'Amigo').slice(0,18);$('status').textContent=opponentName+' conectado';sendRoomState();$('tip').textContent='Juegas con blancas contra '+opponentName+'.'}
-  else if(isHost&&msg.type==='move'&&typeof msg.from==='string'&&typeof msg.to==='string'&&chess.turn()==='b'&&!ended){
+  if(isHost&&msg.type==='hello'){
+   opponentName=String(msg.name||'Amigo').slice(0,18);
+   $('status').textContent=opponentName+' conectado · Elijan sus Pokémon';
+   $('joinInfo').textContent='¡'+opponentName+' se conectó! Ahora ambos elegirán sus piezas.';
+   if(conn)conn.send({type:'begin_selection',hostName:playerName});
+   showOnlineSelection();
+  }else if(isHost&&msg.type==='guest_selection'&&msg.team&&typeof msg.team==='object'){
+   mpGuestSelection={};for(const [r] of roles){const id=Number(msg.team[r]);if(dex.some(x=>x[1]===id))mpGuestSelection[r]=id}
+   if(Object.keys(mpGuestSelection).length===6){$('tip').textContent=opponentName+' confirmó su equipo. '+(mpLocalConfirmed?'Iniciando partida…':'Confirma tu selección para comenzar.');maybeStartOnlineMatch()}
+  }else if(!isHost&&msg.type==='begin_selection'){
+   opponentName=String(msg.hostName||'Anfitrión').slice(0,18);
+   $('joinInfo').textContent='¡Conectado con '+opponentName+'! Elige tus Pokémon.';
+   showOnlineSelection();
+  }else if(!isHost&&msg.type==='host_selection'&&msg.team&&typeof msg.team==='object'){
+   mpHostSelection={};for(const [r] of roles){const id=Number(msg.team[r]);if(dex.some(x=>x[1]===id))mpHostSelection[r]=id}
+  }else if(!isHost&&msg.type==='match_start'&&msg.teams){
+   launchOnlineMatch(msg.teams,Number(msg.seconds)||600,'b');
+  }else if(isHost&&msg.type==='move'&&typeof msg.from==='string'&&typeof msg.to==='string'&&chess.turn()==='b'&&!ended){
    const m=chess.move({from:msg.from,to:msg.to,promotion:'q'});if(m){hist.push(m);last=[m.from,m.to];draw();finish();if(!ended)startClock('w');sendRoomState()}
   }else if(!isHost&&msg.type==='state'&&typeof msg.fen==='string'){
-   try{chess.load(msg.fen);hist=Array.isArray(msg.history)?msg.history.map(x=>x):[];last=Array.isArray(msg.last)?msg.last:[];clock=msg.clock||clock;ended=!!msg.ended;opponentName=String(msg.hostName||'Anfitrión');$('wc').querySelector('small').textContent=opponentName;$('bc').querySelector('small').textContent=playerName;$('status').textContent=ended?'Partida terminada':'Contra '+opponentName;draw();if(!ended)startClock(chess.turn());else stopClock();}catch(e){$('joinInfo').textContent='No se pudo sincronizar el tablero.'}
+   try{chess.load(msg.fen);hist=Array.isArray(msg.history)?msg.history:[];last=Array.isArray(msg.last)?msg.last:[];clock=msg.clock||clock;ended=!!msg.ended;$('status').textContent=ended?'Partida terminada':'Contra '+opponentName;draw();if(!ended)startClock(chess.turn());else stopClock()}catch(e){$('tip').textContent='No se pudo sincronizar el tablero.'}
   }
  });
- c.on('close',()=>{$('status').textContent='Amigo desconectado';$('tip').textContent='La conexión se cerró. Puedes volver a compartir una sala.';stopClock()});
+ c.on('close',()=>{$('status').textContent='Amigo desconectado';$('tip').textContent='La conexión se cerró. La sala ya no está conectada.';stopClock()});
  c.on('error',e=>{$('joinInfo').textContent='Error de conexión: '+(e.type||'intenta de nuevo')});
 }
+function sendRoomState(){if(conn&&roomHost)conn.send({type:'state',fen:chess.fen(),history:chess.history(),last,clock,active,ended,hostName:playerName,guestName:opponentName})}
 $('multiplayer').onclick=openOnline;
-$('closeOnline').onclick=()=>$('onlineModal').classList.add('hide');
+$('closeOnline').onclick=()=>{$('onlineModal').classList.add('hide')};
 $('createRoom').onclick=()=>{
- const n=getPlayerName();if(!n)return;closePeer();roomHost=true;onlineMode=true;localColor='w';$('joinInfo').textContent='Creando sala segura…';
+ const n=getPlayerName();if(!n)return;closePeer();roomHost=true;onlineMode=true;localColor='w';mpHostSelection=null;mpGuestSelection=null;mpStarted=false;
+ $('joinInfo').textContent='Creando sala…';
  peer=new Peer();
- peer.on('open',id=>{
-  startOnlineBoard('w');$('status').textContent='Sala lista · Esperando rival';showRoomLink(id);
- });
+ peer.on('open',id=>{$('onlineModal').classList.remove('hide');$('status').textContent='Sala creada · Esperando rival';showRoomLink(id);$('joinInfo').textContent='Comparte el enlace. La selección aparecerá cuando tu amigo se conecte.'});
  peer.on('connection',c=>{if(conn){c.close();return}bindRoomConnection(c,true)});
  peer.on('error',e=>{$('joinInfo').textContent='No se pudo crear la sala ('+(e.type||'error')+'). Inténtalo otra vez.'});
 };
 $('joinRoom').onclick=()=>{
  const n=getPlayerName();if(!n)return;const room=new URLSearchParams(location.search).get('join');if(!room){$('joinInfo').textContent='Abre el enlace de invitación que te compartió tu amigo.';return}
  closePeer();roomHost=false;onlineMode=true;localColor='b';$('joinInfo').textContent='Conectando con la sala…';peer=new Peer();
- peer.on('open',()=>{const c=peer.connect(room,{reliable:true});bindRoomConnection(c,false);c.on('open',()=>{c.send({type:'hello',name:playerName});startOnlineBoard('b');$('status').textContent='Conectado · Esperando tablero'})});
+ peer.on('open',()=>{const c=peer.connect(room,{reliable:true});bindRoomConnection(c,false)});
  peer.on('error',e=>{$('joinInfo').textContent='No se pudo conectar ('+(e.type||'error')+'). Comprueba que el anfitrión siga en la sala.'});
 };
-
 </script></body></html>
