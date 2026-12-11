@@ -279,13 +279,33 @@ function bindRoomConnection(c,isHost){
 function sendRoomState(){if(conn&&roomHost)conn.send({type:'state',fen:chess.fen(),history:chess.history(),last,clock,active,ended,hostName:playerName,guestName:opponentName})}
 $('multiplayer').onclick=openOnline;
 $('closeOnline').onclick=()=>{$('onlineModal').classList.add('hide')};
+let roomCreated=false,reconnectingRoom=false,hostRoomId=null;
+function reconnectHostRoom(){
+ if(!peer||peer.destroyed||!peer.disconnected||reconnectingRoom)return;
+ reconnectingRoom=true;
+ $('joinInfo').textContent='Recuperando la conexión de la sala… No cierres esta pestaña.';
+ try{peer.reconnect()}catch(e){reconnectingRoom=false}
+ setTimeout(()=>{reconnectingRoom=false;if(peer&&!peer.destroyed&&peer.disconnected&&document.visibilityState==='visible')reconnectHostRoom()},3500);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&roomCreated&&peer?.disconnected)reconnectHostRoom()});
+window.addEventListener('pageshow',()=>{if(roomCreated&&peer?.disconnected)reconnectHostRoom()});
 $('createRoom').onclick=()=>{
- const n=getPlayerName();if(!n)return;closePeer();roomHost=true;onlineMode=true;localColor='w';mpHostSelection=null;mpGuestSelection=null;mpStarted=false;
+ const n=getPlayerName();if(!n)return;closePeer();roomCreated=false;hostRoomId=null;roomHost=true;onlineMode=true;localColor='w';mpHostSelection=null;mpGuestSelection=null;mpStarted=false;
  $('joinInfo').textContent='Creando sala…';
  peer=new Peer();
- peer.on('open',id=>{$('onlineModal').classList.remove('hide');$('status').textContent='Sala creada · Esperando rival';showRoomLink(id);$('joinInfo').textContent='Comparte el enlace. La selección aparecerá cuando tu amigo se conecte.'});
+ peer.on('open',id=>{
+  roomCreated=true;hostRoomId=id;reconnectingRoom=false;
+  $('onlineModal').classList.remove('hide');$('status').textContent='Sala creada · Esperando rival';showRoomLink(id);
+  $('joinInfo').textContent='Sala activa. Puedes cambiar a WhatsApp para compartir el enlace; al volver, la conexión se recuperará si el navegador la suspendió.';
+ });
+ peer.on('disconnected',()=>{if(roomCreated){$('joinInfo').textContent='Conexión temporalmente pausada. Volviendo a conectar con la sala…';if(document.visibilityState==='visible')setTimeout(reconnectHostRoom,900)}});
  peer.on('connection',c=>{if(conn){c.close();return}bindRoomConnection(c,true)});
- peer.on('error',e=>{$('joinInfo').textContent='No se pudo crear la sala ('+(e.type||'error')+'). Inténtalo otra vez.'});
+ peer.on('error',e=>{
+  if(roomCreated){
+   $('joinInfo').textContent='La sala ya se había creado. Recuperando conexión…';
+   if(peer?.disconnected)reconnectHostRoom();
+  }else $('joinInfo').textContent='No se pudo crear la sala ('+(e.type||'error')+'). Inténtalo otra vez.';
+ });
 };
 $('joinRoom').onclick=()=>{
  const n=getPlayerName();if(!n)return;const room=new URLSearchParams(location.search).get('join');if(!room){$('joinInfo').textContent='Abre el enlace de invitación que te compartió tu amigo.';return}
