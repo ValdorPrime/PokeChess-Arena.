@@ -71,6 +71,32 @@ main{max-width:1450px;padding:28px 22px}
 <div class="overlay" id="setup"><div class="setup"><h2>Configura tus equipos</h2><p>Personaliza las seis piezas de ambos bandos antes de comenzar.</p><div class="teams"><div class="team"><h3>✦ BLANCAS · TÚ</h3><div id="picksw"></div></div><div class="team"><h3>✦ NEGRAS · CPU</h3><div id="picksb"></div></div></div><div class="setupfoot"><label>Tiempo por jugador <select id="limit"><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="600" selected>10 minutos</option><option value="900">15 minutos</option><option value="1800">30 minutos</option></select></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="setupOnline">♟ Jugar con amigo</button><button class="btn primary" id="start">Comenzar partida →</button></div></div></div></div>
 <div class="overlay hide" id="onlineSelect" style="z-index:16"><div class="setup onlinebox"></div></div>
 <div class="overlay hide" id="onlineModal" style="z-index:15"><div class="setup onlinebox"><h2>Jugar con un amigo</h2><p>Sin cuentas ni contraseñas. Elige un nombre y crea una sala o entra con un enlace de invitación.</p><label class="online-label">Tu nombre de jugador</label><input id="playerName" maxlength="18" placeholder="Ej. ValdorPrime" autocomplete="nickname"><div class="online-actions"><button class="btn primary" id="createRoom">＋ Crear sala</button><button class="btn" id="joinRoom">↗ Unirme a una sala</button></div><div id="roomInfo" class="roominfo hide"></div><div id="joinInfo" class="muted">Al crear una sala recibirás un enlace para compartir. Tu amigo solo tendrá que abrirlo.</div><div class="online-bottom"><button class="btn" id="closeOnline">Cerrar</button></div></div></div>
+<script>
+/* Entrada de emergencia: no depende de Three.js, PeerJS ni del módulo principal. */
+(function(){
+  const enter = document.getElementById('enterArena');
+  if (!enter) return;
+  enter.addEventListener('click', function(){
+    const intro = document.getElementById('intro');
+    const setup = document.getElementById('setup');
+    const online = document.getElementById('onlineModal');
+    if (intro) intro.classList.add('hide');
+    const join = new URLSearchParams(window.location.search).get('join');
+    if (join && online) {
+      if (setup) setup.classList.add('hide');
+      online.classList.remove('hide');
+      const info = document.getElementById('joinInfo');
+      if (info) info.textContent = 'Tienes una invitación. Escribe tu nombre y pulsa «Unirme a la partida».';
+      const joinButton = document.getElementById('joinRoom');
+      if (joinButton) joinButton.style.display = 'block';
+    } else if (setup) {
+      setup.classList.remove('hide');
+      const status = document.getElementById('status');
+      if (status) status.textContent = 'Configura tus equipos para comenzar';
+    }
+  }, {once:true});
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
