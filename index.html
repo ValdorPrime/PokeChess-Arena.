@@ -82,7 +82,7 @@ function picks(){for(const c of ['w','b']){const host=$('picks'+c);host.innerHTM
 function roster(){const el=$('roster');el.innerHTML='';for(const [r,label] of roles){const id=team[rosterSide][r],d=document.createElement('div');d.className='mon';d.innerHTML='<img src="'+art(id)+'"><div><b>'+poke(id)+'</b><small>'+label+'</small></div><em>'+r.toUpperCase()+'</em>';el.append(d)}$('tabw').classList.toggle('active',rosterSide==='w');$('tabb').classList.toggle('active',rosterSide==='b')}
 $('tabw').onclick=()=>{rosterSide='w';roster()};$('tabb').onclick=()=>{rosterSide='b';roster()};picks();roster();
 let scene,camera,renderer,orbit,ray,mouse,board,pieces,lights,texLoader,squares=[],down=null,spritePlanes=[],entrance=[];
-function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9e8);camera=new THREE.PerspectiveCamera(38,1,.1,160);camera.position.set(0,10.5,12.5);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;$('board3d').prepend(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=7;orbit.maxDistance=17;orbit.maxPolarAngle=1.48;orbit.target.set(0,0,0);
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9e8);camera=new THREE.PerspectiveCamera(38,1,.1,160);camera.position.set(0,10.5,12.5);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;$('board3d').prepend(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=7;orbit.maxDistance=24;orbit.maxPolarAngle=1.48;orbit.target.set(0,0,0);
 // CIELO, SOL, NUBES Y PAISAJE
 const sky=new THREE.Mesh(new THREE.SphereGeometry(95,32,20),new THREE.MeshBasicMaterial({color:0x78bce5,side:THREE.BackSide}));scene.add(sky);
 const sunOrb=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,24),new THREE.MeshBasicMaterial({color:0xfff1b0}));sunOrb.position.set(-18,23,-28);scene.add(sunOrb);
@@ -92,6 +92,26 @@ for(const [cx,cy,cz,sc] of [[-17,13,-12,1],[13,16,-20,1.25],[20,11,4,.85],[-20,1
 const grassMat=new THREE.MeshStandardMaterial({color:0x438348,roughness:1});
 const dirtMat=new THREE.MeshStandardMaterial({color:0x70472e,roughness:1});
 const earth=new THREE.Mesh(new THREE.BoxGeometry(25,.9,25),[dirtMat,dirtMat,grassMat,dirtMat,dirtMat,dirtMat]);earth.position.y=-.8;earth.receiveShadow=true;scene.add(earth);
+// El campo se integra con un valle amplio: el suelo continúa más allá del antiguo borde cuadrado.
+const valleyGround=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x416f42,roughness:1}));
+valleyGround.rotation.x=-Math.PI/2;valleyGround.position.y=-.345;valleyGround.receiveShadow=true;scene.add(valleyGround);
+// Cordillera envolvente en varias capas para cerrar el horizonte desde cualquier giro de cámara.
+const mountainMats=[0x526d70,0x647d7a,0x74877c,0x435f65].map(color=>new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true}));
+const snowMat=new THREE.MeshStandardMaterial({color:0xdce8e1,roughness:1,flatShading:true});
+function peak(x,z,h,r,idx,snowy=false){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.ConeGeometry(r,h,7,3),mountainMats[idx%mountainMats.length]);
+ body.position.y=h/2-.38;body.rotation.y=idx*.73;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ if(snowy){const cap=new THREE.Mesh(new THREE.ConeGeometry(r*.34,h*.27,7,1),snowMat);cap.position.y=h*.83-.38;cap.rotation.y=body.rotation.y;g.add(cap)}
+ g.position.set(x,-.36,z);scene.add(g);
+}
+[[-31,-29,12,9,0,true],[-20,-34,9,8,1,false],[-7,-37,13,10,2,true],[9,-36,10,9,0,true],[25,-31,13,10,1,true],[36,-20,9,8,2,false],[37,-2,12,9,0,true],[35,17,10,9,1,false],[24,31,14,11,2,true],[6,37,10,9,3,true],[-13,35,13,10,0,true],[-31,27,11,9,1,false],[-38,8,14,10,2,true],[-39,-13,9,8,3,false]].forEach(a=>peak(...a));
+// Colinas bajas al pie de la cordillera para evitar un horizonte plano.
+for(let i=0;i<28;i++){const ang=i/28*Math.PI*2,rad=25+(i%3)*2.8,h=3.2+(i%5)*.8,r=4.5+(i%4)*.7;peak(Math.cos(ang)*rad,Math.sin(ang)*rad,h,r,i%4,false)}
+// Matorrales y vegetación repartidos por el valle, dejando libre el tablero.
+const bushMat=[0x315d38,0x3e7040,0x557b43].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+for(let i=0;i<46;i++){const ang=i*2.399,rad=10.5+(i%7)*1.65,g=new THREE.Group();for(let j=0;j<3;j++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+(j%2)*.13,1),bushMat[(i+j)%bushMat.length]);b.position.set((j-1)*.32,.25+(j%2)*.12,(j%2)*.2);b.scale.y=.72;g.add(b)}g.position.set(Math.cos(ang)*rad,-.29,Math.sin(ang)*rad);g.rotation.y=ang;scene.add(g)}
+
 // Estratos y rocas visibles en los laterales del terreno
 for(let i=0;i<13;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.42,0),new THREE.MeshStandardMaterial({color:[0x78604b,0x594b40,0x92745a][i%3],roughness:1}));rock.position.set((i%2?12.48:-12.48),-1.12-(i%3)*.12,-8+(i*1.37)%16);rock.scale.set(1,.65,1.25);scene.add(rock)}
 // Árboles 3D reales con texturas PBR (modelo CC0, cargado una sola vez y reutilizado)
