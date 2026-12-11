@@ -13,6 +13,53 @@
 .introcard .eyebrow{color:#8df0c2}.introcard h1{font:800 clamp(28px,6vw,48px) Orbitron;line-height:1.16;margin:12px 0}.introcard p{max-width:460px;margin:0 auto 23px;color:#c0d4df;font-size:13px;line-height:1.7}
 .introenter{padding:14px 25px;border:0;border-radius:10px;color:#08202a;background:linear-gradient(110deg,#8df0c2,#65dfff);font:800 12px Orbitron;letter-spacing:1px;cursor:pointer;box-shadow:0 8px 30px #50d5d744}
 .introenter:active{transform:scale(.97)}
+
+/* HUD renovado: aventura premium */
+:root{--bg:#08111a;--panel:#101d29;--line:#2e4653;--cyan:#7be7d0;--gold:#f5d18a;--muted:#a2b4bc}
+body{background:radial-gradient(ellipse at 50% -30%,#244c4b 0%,transparent 48%),linear-gradient(150deg,#07121a,#0b1720 55%,#101d20);letter-spacing:.01em}
+header{height:72px;background:#07131bdc;border-bottom:1px solid #42605b;box-shadow:0 8px 35px #0004}
+.logo{border-radius:12px;border-color:#8be5cb;color:#baf9e4;box-shadow:inset 0 0 15px #6de5c533,0 0 18px #6de5c522}
+.brand b{letter-spacing:1.5px}.brand small{letter-spacing:2.5px}
+main{max-width:1450px;padding:28px 22px}
+.hero{align-items:center;margin-bottom:20px}.hero h1{letter-spacing:-1px}.hero p{font-size:13px}
+.status{border-radius:30px;padding:11px 17px;background:#122b2a;border-color:#3a7467;color:#b8efd8}
+.layout{grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+.panel{background:linear-gradient(145deg,#172b35ed,#0c1922f2);border:1px solid #35515a;border-radius:20px;box-shadow:0 20px 60px #0005,inset 0 1px #ffffff0b}
+.game{padding:17px}
+.bar{padding:2px 2px 12px;border-bottom:1px solid #ffffff12;margin-bottom:13px}
+#turn{font:700 13px Orbitron;letter-spacing:.5px}
+.clock{min-width:86px;text-align:center;border-radius:11px;background:#08151b;padding:9px 12px;border-color:#34515a}
+.clock.active{background:#123b35;border-color:#75e4c5;box-shadow:0 0 20px #57d6b522}
+#board3d{height:min(72vw,760px);min-height:350px;max-height:760px;border:1px solid #67837a;border-radius:16px;background:linear-gradient(#8fc6df,#bed5cb 54%,#315a3c);box-shadow:inset 0 0 60px #0b1a1c66,0 12px 35px #0005}
+.hintdrag{background:#081a1bdc;border-color:#6c9a86;color:#e2f8ed;padding:9px 14px;backdrop-filter:blur(8px)}
+.controls{gap:9px;margin-top:14px}
+.btn,select{border-radius:11px;background:#1b3338;border-color:#3d6260;padding:11px 14px;transition:transform .18s,border-color .18s,background .18s}
+.btn:hover,select:hover{transform:translateY(-1px);background:#24484a;border-color:#8be5cb;color:#d9fff2}
+.primary{background:linear-gradient(120deg,#2b927c,#327f9a);color:#f4fffb;box-shadow:0 7px 20px #1e907533}
+.side{gap:16px}.side section{padding:18px}
+.side h3{font-size:12px;letter-spacing:1.4px;color:#d9eee8}
+.tabs button{border-radius:9px;padding:10px;background:#0b171d;border-color:#2c454b}
+.tabs .active{background:#143d37;color:#9af1d3;border-color:#70d9b9}
+.mon{padding:9px 10px;border-radius:11px;background:#0b181e;border-color:#2c444a;transition:background .18s,transform .18s}
+.mon:hover{transform:translateX(3px);background:#132b2b}
+.mon img{width:42px;height:42px;image-rendering:pixelated;filter:drop-shadow(0 3px 3px #0008)}
+.mon b{font-size:12px}.mon small{font-size:10px}
+.log div{padding:8px 4px;border-bottom-color:#ffffff12;font-size:11px}
+.setup{border-radius:22px;background:linear-gradient(145deg,#19333b,#0b1821);border-color:#4b716e;box-shadow:0 30px 100px #0009}
+.setup h2{font-size:23px;letter-spacing:-.5px}.setup>p{font-size:13px;line-height:1.6}
+.team{background:#0a171d;border-color:#355158;border-radius:14px;padding:15px}
+.team h3{color:#8be5cb;font-size:12px}
+.pick{grid-template-columns:72px 1fr;margin:9px 0}.pick label{font-size:11px}
+.pick select{background:#15282d;border-color:#38575b}
+.setupfoot{padding-top:13px;border-top:1px solid #ffffff14}
+#intro{background:linear-gradient(180deg,#07141bdc,#08131bee),radial-gradient(ellipse at 50% 25%,#3b7968,transparent 65%)}
+#intro:before{background:linear-gradient(transparent 65%,#0b2017 65%),radial-gradient(ellipse at 50% 100%,#4d8d50 0%,#163c2b 50%,transparent 76%)}
+.introcard{border-radius:28px;border-color:#8ce6c766;background:linear-gradient(145deg,#17383be8,#0b1c26ef);box-shadow:0 35px 110px #000b}
+.introcard h1{letter-spacing:2px;text-shadow:0 5px 25px #52d6b355}
+.introenter{border-radius:13px;letter-spacing:1.4px}
+.footer{color:#8ca9a0;letter-spacing:2.5px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}#board3d{height:min(84vw,700px)}}
+@media(max-width:540px){header{height:62px}main{padding:18px 10px}.hero{margin-bottom:14px}.hero h1{font-size:25px}.status{margin-top:10px}.game{padding:9px}.bar{align-items:center}.clock{min-width:73px;padding:7px 8px}.clock small{font-size:8px}#board3d{height:calc(100vw - 12px);min-height:290px;max-height:510px;border-radius:12px}.side{grid-template-columns:1fr}.side section{padding:15px}.controls .btn,.controls select{flex:1 1 42%;min-height:42px}.teams{gap:10px}.setup{padding:16px}.setup h2{font-size:20px}.pick{grid-template-columns:62px 1fr}.setupfoot label{width:100%}.setupfoot label select{width:100%;margin-top:6px}}
 </style></head><body>
 <header><div class="brand"><div class="logo">♞</div><div><b>POKÉCHESS ARENA</b><small>POKÉMON × CHESS</small></div></div><span>● ARENA ONLINE</span></header>
 <main><section class="hero"><div><div class="eyebrow">ESTRATEGIA · COLECCIÓN · BATALLA</div><h1>Tu equipo. Tu estrategia.</h1><p>Elige tus Pokémon y domina el tablero tridimensional.</p></div><div class="status" id="status">Configura tu equipo para comenzar</div></section>
@@ -23,6 +70,7 @@
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {GLTFLoader} from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import {Chess} from 'https://esm.sh/chess.js@1.4.0';
 const $=id=>document.getElementById(id);
 const dex=[['Arceus',493],['Mewtwo',150],['Mew',151],['Lugia',249],['Ho-Oh',250],['Rayquaza',384],['Giratina',487],['Dialga',483],['Palkia',484],['Lucario',448],['Metagross',376],['Garchomp',445],['Tyranitar',248],['Dragonite',149],['Gengar',94],['Alakazam',65],['Scizor',212],['Greninja',658],['Zoroark',571],['Eevee',133],['Pikachu',25],['Umbreon',197],['Absol',359],['Snorlax',143],['Salamence',373],['Blaziken',257],['Empoleon',395],['Decidueye',724],['Corviknight',823],['Aegislash',681],['Registeel',379],['Bastiodon',411],['Houndoom',229],['Pawniard',624]];
@@ -34,7 +82,7 @@ function picks(){for(const c of ['w','b']){const host=$('picks'+c);host.innerHTM
 function roster(){const el=$('roster');el.innerHTML='';for(const [r,label] of roles){const id=team[rosterSide][r],d=document.createElement('div');d.className='mon';d.innerHTML='<img src="'+art(id)+'"><div><b>'+poke(id)+'</b><small>'+label+'</small></div><em>'+r.toUpperCase()+'</em>';el.append(d)}$('tabw').classList.toggle('active',rosterSide==='w');$('tabb').classList.toggle('active',rosterSide==='b')}
 $('tabw').onclick=()=>{rosterSide='w';roster()};$('tabb').onclick=()=>{rosterSide='b';roster()};picks();roster();
 let scene,camera,renderer,orbit,ray,mouse,board,pieces,lights,texLoader,squares=[],down=null,spritePlanes=[],entrance=[];
-function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9e8);camera=new THREE.PerspectiveCamera(38,1,.1,160);camera.position.set(0,9.5,10.5);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;$('board3d').prepend(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=7;orbit.maxDistance=17;orbit.maxPolarAngle=1.48;orbit.target.set(0,0,0);
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9e8);camera=new THREE.PerspectiveCamera(38,1,.1,160);camera.position.set(0,10.5,12.5);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;$('board3d').prepend(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.minDistance=7;orbit.maxDistance=17;orbit.maxPolarAngle=1.48;orbit.target.set(0,0,0);
 // CIELO, SOL, NUBES Y PAISAJE
 const sky=new THREE.Mesh(new THREE.SphereGeometry(95,32,20),new THREE.MeshBasicMaterial({color:0x78bce5,side:THREE.BackSide}));scene.add(sky);
 const sunOrb=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,24),new THREE.MeshBasicMaterial({color:0xfff1b0}));sunOrb.position.set(-18,23,-28);scene.add(sunOrb);
@@ -46,11 +94,15 @@ const dirtMat=new THREE.MeshStandardMaterial({color:0x70472e,roughness:1});
 const earth=new THREE.Mesh(new THREE.BoxGeometry(25,.9,25),[dirtMat,dirtMat,grassMat,dirtMat,dirtMat,dirtMat]);earth.position.y=-.8;earth.receiveShadow=true;scene.add(earth);
 // Estratos y rocas visibles en los laterales del terreno
 for(let i=0;i<13;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.42,0),new THREE.MeshStandardMaterial({color:[0x78604b,0x594b40,0x92745a][i%3],roughness:1}));rock.position.set((i%2?12.48:-12.48),-1.12-(i%3)*.12,-8+(i*1.37)%16);rock.scale.set(1,.65,1.25);scene.add(rock)}
-// Árboles alrededor del tablero
-function tree(x,z,h=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*h,.34*h,2.1*h,8),new THREE.MeshStandardMaterial({color:0x68452c,roughness:1}));trunk.position.set(x,.55*h,z);trunk.castShadow=true;scene.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.05-j*.12)*h,1),new THREE.MeshStandardMaterial({color:[0x28633b,0x347b42,0x438d4b][j],roughness:1}));crown.position.set(x+(j-1)*.22*h,1.55*h+j*.48*h,z);crown.castShadow=true;scene.add(crown)}}
-tree(-8,-7,1.25);tree(8,-8,1.4);tree(-9,7,1.05);tree(9,7,1.2);tree(-5,10,.8);tree(5,10,.9);
-for(let i=0;i<30;i++){const tuft=new THREE.Mesh(new THREE.ConeGeometry(.07,.35,4),new THREE.MeshStandardMaterial({color:i%2?0x83bd55:0x5e9d48}));tuft.position.set(-11+(i*2.17)%22,-.18,-11+(i*3.71)%22);scene.add(tuft)}
-scene.add(new THREE.HemisphereLight(0xcceaff,0x293448,2));let sun=new THREE.DirectionalLight(0xfff2d6,3);sun.position.set(-4,10,6);sun.castShadow=true;scene.add(sun);let glow=new THREE.PointLight(0x3bcfff,28,18);glow.position.set(5,5,-5);scene.add(glow);let floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x0b111b}));floor.rotation.x=-Math.PI/2;floor.position.y=-.4;scene.add(floor);board=new THREE.Group();pieces=new THREE.Group();lights=new THREE.Group();scene.add(board,pieces,lights);let base=new THREE.Mesh(new THREE.BoxGeometry(8.35,.35,8.35),new THREE.MeshStandardMaterial({color:0x26384b,metalness:.55,roughness:.35}));base.position.y=-.17;base.castShadow=true;board.add(base);for(let r=0;r<8;r++)for(let c=0;c<8;c++){let sq=new THREE.Mesh(new THREE.BoxGeometry(1,.08,1),new THREE.MeshStandardMaterial({color:(r+c)%2?0x587586:0xd8d8d1,roughness:.8}));sq.position.set(c-3.5,.05,r-3.5);sq.userData.square=String.fromCharCode(97+c)+(8-r);board.add(sq);squares.push(sq)}texLoader=new THREE.TextureLoader();texLoader.setCrossOrigin('anonymous');ray=new THREE.Raycaster();mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down=null;return}down=null;clickBoard(e)});new ResizeObserver(resize).observe($('board3d'));resize();animate()}
+// Árboles 3D reales con texturas PBR (modelo CC0, cargado una sola vez y reutilizado)
+const forestLoader=new GLTFLoader();
+const treeAsset='https://cdn.mint.gg/owned-artifacts/990416c65dd2430aee149db535a9c55a7fb4b81c2d9ef92d9348468ba43c023e';
+forestLoader.load(treeAsset,gltf=>{
+ const source=gltf.scene;
+ const placements=[[-9,-8,2.8],[-8,7,2.5],[9,-8,2.7],[9,7,2.6],[-12,0,2.2],[12,0,2.2]];
+ placements.forEach(([x,z,scale],i)=>{const tree=source.clone(true);tree.position.set(x,-.12,z);tree.scale.setScalar(scale);tree.rotation.y=i*1.17;tree.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();o.material.roughness=Math.max(.72,o.material.roughness??.8)}}});scene.add(tree)});
+},undefined,err=>console.warn('No se pudo cargar el modelo 3D del árbol:',err));
+scene.add(new THREE.HemisphereLight(0xcceaff,0x293448,2));let sun=new THREE.DirectionalLight(0xfff2d6,3);sun.position.set(-4,10,6);sun.castShadow=true;scene.add(sun);let glow=new THREE.PointLight(0x3bcfff,28,18);glow.position.set(5,5,-5);scene.add(glow);// Se elimina el plano gris oscuro: el terreno natural es el suelo visible.board=new THREE.Group();pieces=new THREE.Group();lights=new THREE.Group();scene.add(board,pieces,lights);let base=new THREE.Mesh(new THREE.BoxGeometry(8.55,.48,8.55),new THREE.MeshStandardMaterial({color:0x493c2d,metalness:.18,roughness:.72}));base.position.y=-.17;base.castShadow=true;board.add(base);for(let r=0;r<8;r++)for(let c=0;c<8;c++){let sq=new THREE.Mesh(new THREE.BoxGeometry(1,.08,1),new THREE.MeshStandardMaterial({color:(r+c)%2?0x426b43:0xe4d9b9,roughness:.88}));sq.position.set(c-3.5,.05,r-3.5);sq.userData.square=String.fromCharCode(97+c)+(8-r);board.add(sq);squares.push(sq)}texLoader=new THREE.TextureLoader();texLoader.setCrossOrigin('anonymous');ray=new THREE.Raycaster();mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down=null;return}down=null;clickBoard(e)});new ResizeObserver(resize).observe($('board3d'));resize();animate()}
 function resize(){if(!renderer)return;let el=$('board3d');camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight,false)}
 function animate(){requestAnimationFrame(animate);orbit.update();const now=performance.now();for(const s of spritePlanes)s.quaternion.copy(camera.quaternion);for(const a of entrance){const t=Math.max(0,Math.min(1,(now-a.start)/460));if(t>=0){const e=1-Math.pow(1-t,3);a.mesh.position.y=.52+(1-e)*.95;a.mesh.scale.setScalar(Math.max(.001,Math.sin(Math.min(1,t)*Math.PI/2)));if(t===1)a.done=true}}entrance=entrance.filter(a=>!a.done);renderer.render(scene,camera)}
 function clear(g){while(g.children.length){let o=g.children.pop();o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}}}
@@ -68,7 +120,7 @@ function clocks(){$('wt').textContent=fmt(clock.w);$('bt').textContent=fmt(clock
 function stopClock(){if(timer)clearInterval(timer);timer=null}
 function startClock(c){stopClock();active=c;timer=setInterval(()=>{clock[c]=Math.max(0,clock[c]-1);clocks();if(!clock[c]){ended=true;stopClock();$('status').textContent=c==='w'?'Tiempo agotado · Gana CPU':'Tiempo agotado · ¡Ganaste!';ui()}},1000);clocks()}
 function newGame(){stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];busy=false;ended=false;started=true;let t=+$('limit').value;clock={w:t,b:t};$('setup').classList.add('hide');roster();draw(true);startClock('w');$('tip').textContent='Controla el centro y protege a tu rey. ¡Buena partida!'}
-$('start').onclick=newGame;$('choose').onclick=()=>{stopClock();$('setup').classList.remove('hide');picks()};$('center').onclick=()=>{camera.position.set(0,9.5,10.5);orbit.target.set(0,0,0);orbit.update()};$('undo').onclick=()=>{if(!hist.length||busy||ended)return;chess.undo();hist.pop();if(chess.turn()==='b'&&hist.length){chess.undo();hist.pop()}last=hist.length?[hist.at(-1).from,hist.at(-1).to]:[];selected=null;moves=[];draw();startClock(chess.turn())};
+$('start').onclick=newGame;$('choose').onclick=()=>{stopClock();$('setup').classList.remove('hide');picks()};$('center').onclick=()=>{camera.position.set(0,10.5,12.5);orbit.target.set(0,0,0);orbit.update()};$('undo').onclick=()=>{if(!hist.length||busy||ended)return;chess.undo();hist.pop();if(chess.turn()==='b'&&hist.length){chess.undo();hist.pop()}last=hist.length?[hist.at(-1).from,hist.at(-1).to]:[];selected=null;moves=[];draw();startClock(chess.turn())};
 $('enterArena').onclick=()=>{$('intro').classList.add('hide')};
 init();draw();ui();
 </script></body></html>
