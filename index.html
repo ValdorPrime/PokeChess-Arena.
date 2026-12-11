@@ -156,7 +156,7 @@ function draw(animateIn=false){clear(pieces);spritePlanes=[];entrance=[];pieceMo
 function clickBoard(e){if(!started||ended||busy||chess.turn()!==(onlineMode?localColor:'w'))return;let r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(mouse,camera);let hit=ray.intersectObjects(squares,false)[0];if(!hit)return;let s=hit.object.userData.square,p=chess.get(s),mine=onlineMode?localColor:'w';if(selected&&moves.some(m=>m.to===s)){move(selected,s);return}if(p?.color===mine){selected=s;moves=chess.moves({square:s,verbose:true});$('tip').textContent=moves.length?'Las casillas iluminadas son movimientos legales.':'Esta pieza no tiene movimientos legales.'}else{selected=null;moves=[]}paintLights()}
 function move(from,to){let m=chess.move({from,to,promotion:'q'});if(!m)return;hist.push(m);last=[m.from,m.to];selected=null;moves=[];draw();finish();if(onlineMode){if(roomHost){sendRoomState()}else if(conn){conn.send({type:'move',from,to})}if(!ended)startClock(chess.turn());return}if(!ended){startClock('b');setTimeout(cpu,430)}}
 function cpu(){if(ended||onlineMode)return;busy=true;let ms=chess.moves({verbose:true}),m;if($('difficulty').value==='easy'||Math.random()<($('difficulty').value==='normal'?.28:.06))m=ms[Math.floor(Math.random()*ms.length)];else{let v={p:100,n:320,b:330,r:500,q:900,k:20000};ms.sort((a,b)=>((b.captured?v[b.captured]*1.2:0)+(b.san.includes('#')?99999:0)+(b.san.includes('+')?40:0)+Math.random()*10)-((a.captured?v[a.captured]*1.2:0)+(a.san.includes('#')?99999:0)+(a.san.includes('+')?40:0)+Math.random()*10));m=ms[0]}let done=chess.move({from:m.from,to:m.to,promotion:'q'});hist.push(done);last=[done.from,done.to];busy=false;draw();finish();if(!ended)startClock('w');$('tip').textContent=chess.isCheck()?'¡Jaque! Protege a tu rey.':'Piensa tu siguiente movimiento.'}
-function ui(){$('turn').textContent=ended?$('status').textContent:chess.turn()==='w'?'Tu turno · Blancas':'Turno de la CPU';$('status').textContent=ended?$('status').textContent:chess.isCheck()?'⚠ Jaque':chess.turn()==='w'?'● Tu turno':'● CPU pensando';let hs=chess.history();$('history').innerHTML=hs.length?hs.reduce((a,m,i)=>a+(i%2===0?'<div><span>'+(Math.floor(i/2)+1)+'.</span><b>'+m+'</b>':'<b>'+m+'</b></div>'),''):'<p class="muted">Sin movimientos todavía.</p>';clocks()}
+function ui(){$('turn').textContent=ended?$('status').textContent:onlineMode?(chess.turn()===localColor?'Tu turno · '+playerName:'Turno de '+opponentName):chess.turn()==='w'?'Tu turno · Blancas':'Turno de la CPU';$('status').textContent=ended?$('status').textContent:chess.isCheck()?'⚠ Jaque':onlineMode?'● Turno de '+(chess.turn()==='w'?(roomHost?playerName:opponentName):(roomHost?opponentName:playerName)):chess.turn()==='w'?'● Tu turno':'● CPU pensando';let hs=chess.history();$('history').innerHTML=hs.length?hs.reduce((a,m,i)=>a+(i%2===0?'<div><span>'+(Math.floor(i/2)+1)+'.</span><b>'+m+'</b>':'<b>'+m+'</b></div>'),''):'<p class="muted">Sin movimientos todavía.</p>';clocks()}
 function finish(){if(chess.isGameOver()){ended=true;stopClock();$('status').textContent=chess.isCheckmate()?(chess.turn()==='w'?'Jaque mate · Gana CPU':'Jaque mate · ¡Ganaste!'):'Partida terminada · Empate';ui()}}
 function fmt(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function clocks(){$('wt').textContent=fmt(clock.w);$('bt').textContent=fmt(clock.b);$('wc').classList.toggle('active',started&&!ended&&active==='w');$('bc').classList.toggle('active',started&&!ended&&active==='b')}
@@ -164,7 +164,7 @@ function stopClock(){if(timer)clearInterval(timer);timer=null}
 function startClock(c){stopClock();active=c;timer=setInterval(()=>{clock[c]=Math.max(0,clock[c]-1);clocks();if(!clock[c]){ended=true;stopClock();$('status').textContent=c==='w'?'Tiempo agotado · Gana CPU':'Tiempo agotado · ¡Ganaste!';ui()}},1000);clocks()}
 function newGame(){stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];busy=false;ended=false;started=true;let t=+$('limit').value;clock={w:t,b:t};$('setup').classList.add('hide');roster();draw(true);startClock('w');$('tip').textContent='Controla el centro y protege a tu rey. ¡Buena partida!'}
 $('start').onclick=()=>{if(onlineMode&&mpSelecting){confirmOnlineSelection()}else newGame()};$('setupOnline').onclick=()=>{ $('setup').classList.add('hide');openOnline() };
-$('choose').onclick=()=>{onlineMode=false;localColor='w';closePeer();$('difficulty').disabled=false;stopClock();$('setup').classList.remove('hide');picks()};$('center').onclick=()=>{camera.position.set(0,10.5,12.5);orbit.target.set(0,0,0);orbit.update()};
+$('choose').onclick=()=>{onlineMode=false;localColor='w';closePeer();$('difficulty').disabled=false;$('multiplayer').classList.remove('hide');stopClock();$('setup').classList.remove('hide');picks()};$('center').onclick=()=>{camera.position.set(0,10.5,12.5);orbit.target.set(0,0,0);orbit.update()};
 $('enterArena').onclick=()=>{$('intro').classList.add('hide');if(new URLSearchParams(location.search).has('join'))openOnline()};
 init();draw();ui();
 
@@ -185,6 +185,7 @@ function showRoomLink(id){const link=location.origin+location.pathname+'?join='+
 function showOnlineSelection(){
  if(mpSelecting||mpStarted)return;
  mpSelecting=true;mpLocalConfirmed=false;
+ $('multiplayer').classList.add('hide');
  $('onlineModal').classList.add('hide');
  $('setup').classList.remove('hide');
  $('setup').querySelector('h2').textContent='Elige tus Pokémon';
@@ -192,7 +193,7 @@ function showOnlineSelection(){
  $('picksw').closest('.team').classList.toggle('mp-hidden',localColor!=='w');
  $('picksb').closest('.team').classList.toggle('mp-hidden',localColor!=='b');
  $('setupOnline').classList.add('hide');
- $('start').textContent='Confirmar selección ✓';
+ $('start').textContent='Empezar partida →';
  $('start').disabled=false;
  $('status').textContent='Elige tus Pokémon · '+(localColor==='w'?'Blancas':'Negras');
  $('tip').textContent='Solo eliges las piezas de tu color. Esperarás aquí hasta que el otro jugador confirme.';
@@ -238,7 +239,7 @@ function launchOnlineMatch(teams,seconds,color){
  clock={w:seconds,b:seconds};active='w';
  resetSelectionView();
  $('setup').classList.add('hide');$('onlineModal').classList.add('hide');
- $('difficulty').disabled=true;$('choose').textContent='Nueva partida local';
+ $('difficulty').disabled=true;$('choose').textContent='Nueva partida local';$('multiplayer').classList.add('hide');
  $('wc').querySelector('small').textContent=color==='w'?playerName:opponentName;
  $('bc').querySelector('small').textContent=color==='b'?playerName:opponentName;
  $('status').textContent='Partida online · '+(color==='w'?'Juegas con blancas':'Juegas con negras');
