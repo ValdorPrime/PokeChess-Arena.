@@ -166,7 +166,7 @@ function ui(){$('turn').textContent=ended?$('status').textContent:onlineMode?(ch
 function finish(){if(chess.isGameOver()){ended=true;stopClock();let reason=chess.isCheckmate()?'Jaque mate':chess.isStalemate()?'Tablas por ahogado':chess.isThreefoldRepetition()?'Tablas por repetición':chess.isInsufficientMaterial()?'Tablas por material insuficiente':'Partida terminada · Empate';let winner=chess.isCheckmate()?(chess.turn()==='w'?'b':'w'):null;showGameEnd(reason,winner);ui();if(onlineMode&&roomHost)sendRoomState()}}
 function showGameEnd(reason,winner){$('endTitle').textContent=winner?(onlineMode?(winner===localColor?'¡Victoria!':'Derrota'):(winner==='w'?'¡Ganaron las blancas!':'¡Ganaron las negras!')):'Partida terminada';$('endReason').textContent=reason+(winner&&onlineMode?' · Ganador: '+(winner==='w'?(roomHost?playerName:opponentName):(roomHost?opponentName:playerName)):'');$('rematchInfo').textContent=onlineMode?'¿Quieren jugar otra partida? Ambos deben aceptar.':'¿Quieres iniciar otra partida?';$('rematchBtn').textContent=onlineMode?'↻ Proponer revancha':'↻ Jugar de nuevo';$('endModal').classList.remove('hide');rematchAccepted=false;opponentRematchAccepted=false}
 $('rematchBtn').onclick=()=>{if(!onlineMode){$('endModal').classList.add('hide');newGame();return}if(rematchAccepted)return;rematchAccepted=true;$('rematchBtn').disabled=true;$('rematchInfo').textContent='Has aceptado. Esperando que '+opponentName+' también acepte…';if(conn)conn.send({type:'rematch_accept'});if(roomHost&&opponentRematchAccepted)startOnlineRematch()};
-$('exitMatchBtn').onclick=()=>{leavingMatch=true;onlineMode=false;closePeer();$('endModal').classList.add('hide');$('promotionModal').classList.add('hide');$('difficulty').disabled=false;$('multiplayer').classList.remove('hide');$('choose').textContent='Elegir Pokémon / Nueva partida';$('status').textContent='Has salido de la partida';$('tip').textContent='Puedes iniciar una nueva partida o invitar a un amigo.';leavingMatch=false};
+$('exitMatchBtn').onclick=()=>{leavingMatch=true;onlineMode=false;closePeer();$('endModal').classList.add('hide');$('promotionModal').classList.add('hide');$('difficulty').disabled=false;$('multiplayer').classList.remove('hide');$('choose').classList.remove('hide');$('choose').textContent='Elegir Pokémon / Nueva partida';$('status').textContent='Has salido de la partida';$('tip').textContent='Puedes iniciar una nueva partida o invitar a un amigo.';leavingMatch=false};
 function fmt(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function clocks(){$('wt').textContent=fmt(clock.w);$('bt').textContent=fmt(clock.b);$('wc').classList.toggle('active',started&&!ended&&active==='w');$('bc').classList.toggle('active',started&&!ended&&active==='b')}
 function stopClock(){if(timer)clearInterval(timer);timer=null}
@@ -251,7 +251,7 @@ function launchOnlineMatch(teams,seconds,color){
  clock={w:seconds,b:seconds};active='w';
  resetSelectionView();
  $('setup').classList.add('hide');$('onlineModal').classList.add('hide');
- $('difficulty').disabled=true;$('choose').textContent='Nueva partida local';$('multiplayer').classList.add('hide');
+ $('difficulty').disabled=true;$('choose').classList.add('hide');$('multiplayer').classList.add('hide');
  $('wc').querySelector('small').textContent=color==='w'?playerName:opponentName;
  $('bc').querySelector('small').textContent=color==='b'?playerName:opponentName;
  $('turn').textContent=playerName+' vs '+opponentName;
@@ -299,8 +299,8 @@ function bindRoomConnection(c,isHost){
   }else if(isHost&&msg.type==='timeout'&&msg.color===active&&!ended){ended=true;stopClock();showGameEnd('Tiempo agotado',msg.color==='w'?'b':'w');$('status').textContent='Tiempo agotado';sendRoomState();
   }else if(!isHost&&msg.type==='rematch_accept'){
    opponentRematchAccepted=true;$('rematchInfo').textContent=rematchAccepted?'Ambos aceptaron. Esperando inicio del anfitrión…':opponentName+' aceptó la revancha. Pulsa «Proponer revancha» para aceptar tú también.';
-  }else if(!isHost&&msg.type==='rematch_start'){
-   const seconds=Number(msg.seconds)||600;stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];ended=false;started=true;clock={w:seconds,b:seconds};active='w';rematchAccepted=false;opponentRematchAccepted=false;$('rematchBtn').disabled=false;$('endModal').classList.add('hide');draw(true);ui();startClock('w');
+  }else if(!isHost&&msg.type==='rematch_selection'){
+   stopClock();ended=true;started=false;mpSelecting=false;mpLocalConfirmed=false;mpGuestSelection=null;mpHostSelection=null;mpStarted=false;rematchAccepted=false;opponentRematchAccepted=false;$('rematchBtn').disabled=false;$('endModal').classList.add('hide');showOnlineSelection();
   }else if(!isHost&&msg.type==='state'&&typeof msg.fen==='string'){
    try{chess.load(msg.fen);hist=Array.isArray(msg.history)?msg.history:[];last=Array.isArray(msg.last)?msg.last:[];clock=msg.clock||clock;ended=!!msg.ended;opponentName=String(localColor==='b'?(msg.hostName||opponentName):(msg.guestName||opponentName)).slice(0,18);$('wc').querySelector('small').textContent=localColor==='w'?playerName:opponentName;$('bc').querySelector('small').textContent=localColor==='b'?playerName:opponentName;$('status').textContent=ended?'Partida terminada':'Contra '+opponentName;draw();if(ended){stopClock();showGameEnd(chess.isCheckmate()?'Jaque mate':chess.isStalemate()?'Tablas por ahogado':'Partida terminada',chess.isCheckmate()?(chess.turn()==='w'?'b':'w'):null)}else startClock(chess.turn())}catch(e){$('tip').textContent='No se pudo sincronizar el tablero.'}
   }
@@ -309,7 +309,7 @@ function bindRoomConnection(c,isHost){
  c.on('error',e=>{$('joinInfo').textContent='Error de conexión: '+(e.type||'intenta de nuevo')});
 }
 function sendRoomState(){if(conn&&roomHost)conn.send({type:'state',fen:chess.fen(),history:chess.history(),last,clock,active,ended,hostName:playerName,guestName:opponentName})}
-function startOnlineRematch(){if(!onlineMode||!roomHost||!conn)return;stopClock();chess.reset();hist=[];last=[];selected=null;moves=[];busy=false;ended=false;started=true;const seconds=onlineSeconds||600;clock={w:seconds,b:seconds};active='w';rematchAccepted=false;opponentRematchAccepted=false;$('rematchBtn').disabled=false;$('endModal').classList.add('hide');draw(true);ui();startClock('w');conn.send({type:'rematch_start',seconds});sendRoomState()}
+function startOnlineRematch(){if(!onlineMode||!roomHost||!conn)return;stopClock();ended=true;started=false;mpSelecting=false;mpLocalConfirmed=false;mpGuestSelection=null;mpHostSelection=null;mpStarted=false;rematchAccepted=false;opponentRematchAccepted=false;$('rematchBtn').disabled=false;$('endModal').classList.add('hide');conn.send({type:'rematch_selection'});showOnlineSelection()}
 $('multiplayer').onclick=openOnline;
 $('closeOnline').onclick=()=>{$('onlineModal').classList.add('hide')};
 let roomCreated=false,reconnectingRoom=false,hostRoomId=null;
