@@ -71,6 +71,34 @@ main{max-width:1450px;padding:28px 22px}
 <div class="overlay" id="setup"><div class="setup"><h2>Configura tus equipos</h2><p>Personaliza las seis piezas de ambos bandos antes de comenzar.</p><div class="teams"><div class="team"><h3>✦ BLANCAS · TÚ</h3><div id="picksw"></div></div><div class="team"><h3>✦ NEGRAS · CPU</h3><div id="picksb"></div></div></div><div class="setupfoot"><label>Tiempo por jugador <select id="limit"><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="600" selected>10 minutos</option><option value="900">15 minutos</option><option value="1800">30 minutos</option></select></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="setupOnline">♟ Jugar con amigo</button><button class="btn primary" id="start">Comenzar partida →</button></div></div></div></div>
 <div class="overlay hide" id="onlineSelect" style="z-index:16"><div class="setup onlinebox"></div></div>
 <div class="overlay hide" id="onlineModal" style="z-index:15"><div class="setup onlinebox"><h2>Jugar con un amigo</h2><p>Sin cuentas ni contraseñas. Elige un nombre y crea una sala o entra con un enlace de invitación.</p><label class="online-label">Tu nombre de jugador</label><input id="playerName" maxlength="18" placeholder="Ej. ValdorPrime" autocomplete="nickname"><div class="online-actions"><button class="btn primary" id="createRoom">＋ Crear sala</button><button class="btn" id="joinRoom">↗ Unirme a una sala</button></div><div id="roomInfo" class="roominfo hide"></div><div id="joinInfo" class="muted">Al crear una sala recibirás un enlace para compartir. Tu amigo solo tendrá que abrirlo.</div><div class="online-bottom"><button class="btn" id="closeOnline">Cerrar</button></div></div></div>
+<script>
+/* Respaldo del botón de entrada: funciona aunque los módulos externos no carguen. */
+(function(){
+ const enter=document.getElementById('enterArena');
+ if(!enter)return;
+ enter.addEventListener('click',function(){
+  document.getElementById('intro')?.classList.add('hide');
+  document.getElementById('setup')?.classList.remove('hide');
+  const pokemon=[['Arceus',493],['Mewtwo',150],['Mew',151],['Lugia',249],['Ho-Oh',250],['Rayquaza',384],['Giratina',487],['Dialga',483],['Palkia',484],['Lucario',448],['Metagross',376],['Garchomp',445],['Tyranitar',248],['Dragonite',149],['Gengar',94],['Alakazam',65],['Scizor',212],['Greninja',658],['Zoroark',571],['Eevee',133],['Pikachu',25],['Umbreon',197],['Absol',359],['Snorlax',143],['Salamence',373],['Blaziken',257],['Empoleon',395],['Decidueye',724],['Corviknight',823],['Aegislash',681],['Registeel',379],['Bastiodon',411],['Houndoom',229],['Pawniard',624]];
+  const roles=[['k','Rey'],['q','Reina'],['r','Torre'],['b','Alfil'],['n','Caballo'],['p','Peón']];
+  const defaults={w:{k:493,q:150,r:379,b:65,n:448,p:133},b:{k:483,q:487,r:411,b:376,n:229,p:624}};
+  for(const side of ['w','b']){
+   const host=document.getElementById('picks'+side);
+   if(!host||host.querySelector('select'))continue;
+   for(const [role,label] of roles){
+    const row=document.createElement('div');row.className='pick';
+    const caption=document.createElement('label');caption.textContent=label;
+    const select=document.createElement('select');
+    for(const [name,id] of pokemon){const option=new Option(name,id);select.add(option)}
+    select.value=String(defaults[side][role]);
+    row.append(caption,select);host.append(row);
+   }
+  }
+  const status=document.getElementById('status');
+  if(status)status.textContent='Configura tus equipos para comenzar';
+ },{once:true});
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
