@@ -251,6 +251,12 @@ function bindRoomConnection(c,isHost){
  c.on('open',()=>{if(isHost){roomReady=true;$('status').textContent='Amigo conectado · Preparando selección';}else{$('joinInfo').textContent='Conexión establecida. Esperando al anfitrión…';c.send({type:'hello',name:playerName})}});
  c.on('data',msg=>{
   if(!msg||typeof msg!=='object')return;
+  if(!isHost&&msg.type==='room_full'){
+   $('joinInfo').textContent='Sala completa. El anfitrión ya está jugando con otro rival.';
+   $('status').textContent='Sala completa';
+   try{c.close()}catch(e){}
+   return;
+  }
   if(isHost&&msg.type==='hello'){
    opponentName=String(msg.name||'Amigo').slice(0,18);
    $('status').textContent=opponentName+' conectado · Elijan sus Pokémon';
@@ -274,7 +280,7 @@ function bindRoomConnection(c,isHost){
    try{chess.load(msg.fen);hist=Array.isArray(msg.history)?msg.history:[];last=Array.isArray(msg.last)?msg.last:[];clock=msg.clock||clock;ended=!!msg.ended;$('status').textContent=ended?'Partida terminada':'Contra '+opponentName;draw();if(!ended)startClock(chess.turn());else stopClock()}catch(e){$('tip').textContent='No se pudo sincronizar el tablero.'}
   }
  });
- c.on('close',()=>{$('status').textContent='Amigo desconectado';$('tip').textContent='La conexión se cerró. La sala ya no está conectada.';stopClock()});
+ c.on('close',()=>{if(conn===c)conn=null;if(isHost){$('status').textContent='Rival desconectado';$('tip').textContent='El rival se desconectó. La sala puede recibir a otro jugador.';}else{$('status').textContent='Desconectado';}stopClock()});
  c.on('error',e=>{$('joinInfo').textContent='Error de conexión: '+(e.type||'intenta de nuevo')});
 }
 function sendRoomState(){if(conn&&roomHost)conn.send({type:'state',fen:chess.fen(),history:chess.history(),last,clock,active,ended,hostName:playerName,guestName:opponentName})}
@@ -300,7 +306,10 @@ $('createRoom').onclick=()=>{
   $('joinInfo').textContent='Sala activa. Puedes cambiar a WhatsApp para compartir el enlace; al volver, la conexión se recuperará si el navegador la suspendió.';
  });
  peer.on('disconnected',()=>{if(roomCreated){$('joinInfo').textContent='Conexión temporalmente pausada. Volviendo a conectar con la sala…';if(document.visibilityState==='visible')setTimeout(reconnectHostRoom,900)}});
- peer.on('connection',c=>{if(conn){c.close();return}bindRoomConnection(c,true)});
+ peer.on('connection',c=>{
+  if(conn){c.on('open',()=>{c.send({type:'room_full'});setTimeout(()=>{try{c.close()}catch(e){}},350)});return;}
+  bindRoomConnection(c,true);
+ });
  peer.on('error',e=>{
   if(roomCreated){
    $('joinInfo').textContent='La sala ya se había creado. Recuperando conexión…';
