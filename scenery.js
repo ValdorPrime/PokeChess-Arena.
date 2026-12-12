@@ -50,9 +50,11 @@ export function enhance(scene){
   const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));
   m.position.set(x,-.38+h/2,z);m.rotation.y=x*.37;scene.add(m);
  };
- for(let i=0;i<16;i++){const a=i/16*6.283+R()*.2,d=52+R()*10;mountain(Math.cos(a)*d,Math.sin(a)*d,20+R()*14,13+R()*6,true)}
- for(let i=0;i<20;i++){const a=i/20*6.283+R()*.2,d=38+R()*6;mountain(Math.cos(a)*d,Math.sin(a)*d,9+R()*8,9+R()*4,R()>.6)}
- for(let i=0;i<26;i++){const a=i/26*6.283,x=Math.cos(a)*(31+R()*4),z=Math.sin(a)*(31+R()*4);if(!nearLake(x,z,11))mountain(x,z,3+R()*3,5+R()*2.5,false)}
+ // Cordillera interior desplazada hacia el fondo para despejar el tablero.
+ for(let i=0;i<20;i++){const a=i/20*6.283+R()*.16,d=70+R()*9;mountain(Math.cos(a)*d,Math.sin(a)*d,24+R()*13,17+R()*6,true)}
+ for(let i=0;i<26;i++){const a=i/26*6.283+R()*.12,d=59+R()*7;mountain(Math.cos(a)*d,Math.sin(a)*d,15+R()*10,14+R()*5,R()>.45)}
+ // Picos de cierre: anillo solapado que tapa el borde cuadrado del terreno.
+ for(let i=0;i<38;i++){const a=i/38*6.283+R()*.08,d=83+R()*5;mountain(Math.cos(a)*d,Math.sin(a)*d,25+R()*16,18+R()*5,true)}
 
  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3();
  const hsl=(h,s,l)=>tmp.setHSL(h,s,l,THREE.SRGBColorSpace);
