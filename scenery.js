@@ -57,55 +57,67 @@ function enhance(scene){
  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3();
  const hsl=(h,s,l)=>tmp.setHSL(h,s,l,THREE.SRGBColorSpace);
 
- // Bosque de pinos (instanciado: 3 mallas para ~150 árboles)
- const N=150,trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.11,.55,6),mat(0x5b3d28),N),
-  low=new THREE.InstancedMesh(new THREE.ConeGeometry(.62,1.15,8),mat(0xffffff,{flatShading:true}),N),
-  up=new THREE.InstancedMesh(new THREE.ConeGeometry(.46,.95,8),mat(0xffffff,{flatShading:true}),N);
- let k=0;
- for(let i=0;i<N*3&&k<N;i++){
-  const a=R()*6.283,d=14+R()*10,x=Math.cos(a)*d,z=Math.sin(a)*d;if(nearLake(x,z,9))continue;
-  const s=.9+R()*1.1,hue=.33+R()*.04,lum=.22+R()*.1;q.setFromEuler(e.set(0,R()*6,0));
-  const put=(im,y)=>{m4.compose(P.set(x,-.35+y*s,z),q,S.setScalar(s));im.setMatrixAt(k,m4)};
-  put(trunk,.27);put(low,1.03);put(up,1.43);low.setColorAt(k,hsl(hue,.5,lum));up.setColorAt(k,hsl(hue,.5,lum+.07));k++;
- }
- [trunk,low,up].forEach(im=>{im.count=k;im.frustumCulled=false;im.castShadow=false;scene.add(im)});
-
- // Árboles de copa ancha: siluetas orgánicas para romper la repetición de los pinos.
- const broadCount=26,bt=new THREE.InstancedMesh(new THREE.CylinderGeometry(.10,.17,1.25,7),mat(0x68472f),broadCount);
- const crowns=[0,1,2].map((_,i)=>new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),mat(0xffffff,{flatShading:true}),broadCount));
- let bi=0;
- for(let i=0;i<90&&bi<broadCount;i++){
-  const a=R()*Math.PI*2,d=14+R()*10,x=Math.cos(a)*d,z=Math.sin(a)*d;
-  if(nearLake(x,z,8)||Math.hypot(x,z)<12.5)continue;
-  const s=1.05+R()*.65,baseY=-.34;
-  m4.compose(P.set(x,baseY+.62*s,z),q.setFromEuler(e.set(0,R()*6,0)),S.set(s,s,s));bt.setMatrixAt(bi,m4);
-  for(let j=0;j<3;j++){
-   const ox=(R()-.5)*.42,oz=(R()-.5)*.42,oy=1.15+j*.34;
-   m4.compose(P.set(x+ox,baseY+oy*s,z+oz),q.setFromEuler(e.set(R()*.2,R()*6,R()*.2)),S.set(s*(.72+R()*.22),s*(.58+R()*.18),s*(.72+R()*.22)));
-   crowns[j].setMatrixAt(bi,m4);
-   crowns[j].setColorAt(bi,hsl(.29+R()*.055,.48,.22+j*.055));
+ // Bosque natural: troncos, ramas y copas orgánicas por capas.
+ // Instancing mantiene el coste de dibujo bajo para móviles.
+ const treeN=76;
+ const bark=mat(0x765039),branchMat=mat(0x765039);
+ const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.22,2.5,7),bark,treeN);
+ const branches=new THREE.InstancedMesh(new THREE.CylinderGeometry(.055,.09,1.15,6),branchMat,treeN*3);
+ const leafGeo=new THREE.IcosahedronGeometry(1,2);
+ const leafMat=mat(0xffffff,{flatShading:true});
+ const leaves=new THREE.InstancedMesh(leafGeo,leafMat,treeN*7);
+ let treeCount=0,branchCount=0,leafCount=0;
+ for(let i=0;i<treeN*5&&treeCount<treeN;i++){
+  const a=R()*Math.PI*2,d=14+R()*12,x=Math.cos(a)*d,z=Math.sin(a)*d;
+  if(nearLake(x,z,9)||Math.hypot(x,z)<13.5)continue;
+  const sc=.82+R()*.65,rot=R()*6.283;
+  q.setFromEuler(e.set(0,rot,0));
+  m4.compose(P.set(x,-.34+1.22*sc,z),q,S.set(sc,sc,sc));trunks.setMatrixAt(treeCount,m4);
+  // Ramas que salen del tronco hacia la copa, con inclinaciones variadas.
+  for(let b=0;b<3;b++){
+   const ang=rot+b*2.094+(R()-.5)*.5,rad=.38+R()*.2,yy=.72+R()*.48;
+   const bx=x+Math.cos(ang)*rad*sc,bz=z+Math.sin(ang)*rad*sc;
+   const dir=new THREE.Vector3(Math.cos(ang)*.62,.78,Math.sin(ang)*.62).normalize();
+   P.set(bx,-.34+yy*sc,z+(bz-z));q.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+   m4.compose(P,q,S.set(1,1,1));branches.setMatrixAt(branchCount++,m4);
   }
-  bi++;
+  // Siete masas de follaje por copa, evitando la silueta de esfera perfecta.
+  for(let j=0;j<7;j++){
+   const ring=j<4?j: j-4,ang=ring*Math.PI*.5+rot+(R()-.5)*.4;
+   const rr=j<4?.52:.22,yy=j<4?2.15+R()*.22:2.75+R()*.28;
+   const ox=j<4?Math.cos(ang)*rr:(R()-.5)*.35,oz=j<4?Math.sin(ang)*rr:(R()-.5)*.35;
+   const size=j<4?.72+R()*.18:.58+R()*.2;
+   q.setFromEuler(e.set((R()-.5)*.25,R()*6,(R()-.5)*.25));
+   m4.compose(P.set(x+ox*sc,-.34+yy*sc,z+oz*sc),q,S.set(size*sc,size*sc,size*sc*.92));
+   leaves.setMatrixAt(leafCount,m4);
+   leaves.setColorAt(leafCount,hsl(.27+R()*.075,.42+R()*.18,.25+R()*.13));
+   leafCount++;
+  }
+  treeCount++;
  }
- bt.count=bi;bt.frustumCulled=false;scene.add(bt);
- crowns.forEach(im=>{im.count=bi;im.frustumCulled=false;scene.add(im)});
+ trunks.count=treeCount;branches.count=branchCount;leaves.count=leafCount;
+ [trunks,branches,leaves].forEach(im=>{im.frustumCulled=false;scene.add(im)});
 
- // Rocas de pradera y pequeñas matas en primer plano; mantienen despejada la superficie del tablero.
- const stoneGeo=new THREE.DodecahedronGeometry(1,1),stoneMat=mat(0x77796d);
- const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,54);
- const tuftGeo=new THREE.ConeGeometry(.075,.42,5),tufts=new THREE.InstancedMesh(tuftGeo,mat(0xffffff,{flatShading:true}),190);
- for(let i=0;i<54;i++){
-  const a=R()*Math.PI*2,d=10.5+R()*13,x=Math.cos(a)*d,z=Math.sin(a)*d;
-  const sc=.16+R()*.34;
+ // Matorrales bajos, rocas y matas dispersas: nunca invaden el área central del tablero.
+ const shrubGeo=new THREE.IcosahedronGeometry(1,1),shrubs=new THREE.InstancedMesh(shrubGeo,mat(0xffffff,{flatShading:true}),95);
+ const stoneGeo=new THREE.DodecahedronGeometry(1,1),stones=new THREE.InstancedMesh(stoneGeo,mat(0x77796d),68);
+ const tuftGeo=new THREE.ConeGeometry(.065,.36,5),tufts=new THREE.InstancedMesh(tuftGeo,mat(0xffffff,{flatShading:true}),240);
+ for(let i=0;i<95;i++){
+  const a=R()*Math.PI*2,d=10.5+R()*15,x=Math.cos(a)*d,z=Math.sin(a)*d,sc=.35+R()*.42;
+  m4.compose(P.set(x,-.22+sc*.25,z),q.setFromEuler(e.set(R()*.15,R()*6,R()*.15)),S.set(sc*1.35,sc*.75,sc));
+  shrubs.setMatrixAt(i,m4);shrubs.setColorAt(i,hsl(.25+R()*.1,.48,.2+R()*.13));
+ }
+ for(let i=0;i<68;i++){
+  const a=R()*Math.PI*2,d=11+R()*16,x=Math.cos(a)*d,z=Math.sin(a)*d,sc=.14+R()*.38;
   m4.compose(P.set(x,-.22+sc*.18,z),q.setFromEuler(e.set(R()*.2,R()*6,R()*.2)),S.set(sc*1.35,sc*.72,sc));
   stones.setMatrixAt(i,m4);
  }
- for(let i=0;i<190;i++){
-  const a=R()*Math.PI*2,d=9.2+R()*15,x=Math.cos(a)*d,z=Math.sin(a)*d,sc=.55+R()*.9;
-  m4.compose(P.set(x,-.12+sc*.19,z),q.setFromEuler(e.set((R()-.5)*.24,R()*6,(R()-.5)*.24)),S.set(sc,sc,sc));
-  tufts.setMatrixAt(i,m4);tufts.setColorAt(i,hsl(.25+R()*.08,.52,.25+R()*.16));
+ for(let i=0;i<240;i++){
+  const a=R()*Math.PI*2,d=9.5+R()*16,x=Math.cos(a)*d,z=Math.sin(a)*d,sc=.45+R()*.85;
+  m4.compose(P.set(x,-.12+sc*.16,z),q.setFromEuler(e.set((R()-.5)*.24,R()*6,(R()-.5)*.24)),S.set(sc*.8,sc,sc*.8));
+  tufts.setMatrixAt(i,m4);tufts.setColorAt(i,hsl(.23+R()*.13,.48,.24+R()*.17));
  }
- stones.frustumCulled=false;tufts.frustumCulled=false;scene.add(stones,tufts);
+ [shrubs,stones,tufts].forEach(im=>{im.frustumCulled=false;scene.add(im)});
 
  // Hierba alta (la de los encuentros salvajes) alrededor de la arena
  const blade=new THREE.ConeGeometry(.05,.6,4),gm=mat(0xffffff,{flatShading:true});
