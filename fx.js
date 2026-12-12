@@ -1,22 +1,27 @@
 // fx.js · partículas, música y sonidos procedurales (WebAudio, sin archivos), pantalla completa y modo juego
 const $=id=>document.getElementById(id);
 
-/* Partículas doradas/neón flotando por toda la página */
+/* Rendimiento: el 3D se dibuja como máximo a 1.5x (antes 2x = casi el doble de píxeles). Debe ir antes de app.js */
+try{Object.defineProperty(window,'devicePixelRatio',{value:Math.min(window.devicePixelRatio||1,1.5),configurable:true,writable:true})}catch(e){}
+
+/* Partículas ligeras: sprites pre-dibujados, 30 fps y se apagan solas si la página va lenta */
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const cv=document.createElement('canvas');cv.id='fxcv';document.body.prepend(cv);
- const c=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),N=innerWidth<700?55:100,ps=[],cols=['255,214,120','255,138,61','255,62,165','139,92,246'];
- let W,H,px=0,py=0;const size=()=>{W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr};size();addEventListener('resize',size);
- for(let i=0;i<N;i++)ps.push({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*6.28});
- addEventListener('pointermove',e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5});
- const frame=t=>{requestAnimationFrame(frame);c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
-  for(const p of ps){p.y-=.00012*(.4+p.z);if(p.y<-.02){p.y=1.02;p.x=Math.random()}
-   const x=((((p.x+Math.sin(t*.0004+p.p)*.012-px*.03*p.z)%1)+1)%1)*W,y=p.y*H-py*.03*p.z*H,r=(.6+p.z*2.2)*dpr*4,a=.25+.45*Math.abs(Math.sin(t*.001+p.p)),col=cols[(p.p*10|0)%4];
-   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()}};
+ const c=cv.getContext('2d'),N=innerWidth<700?22:42,ps=[];let W,H,lt=0,ema=33,n=0,dead=false;
+ const spr=['255,214,120','255,138,61','255,62,165','139,92,246'].map(col=>{const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return s});
+ const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener('resize',size);
+ for(let i=0;i<N;i++)ps.push({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*6.28,k:Math.random()*4|0});
+ const frame=t=>{if(dead)return;requestAnimationFrame(frame);const dt=t-lt;if(dt<30)return;lt=t;ema=ema*.9+dt*.1;
+  if(++n>60&&ema>45){dead=true;cv.remove();return}
+  c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
+  for(const p of ps){p.y-=.00024*(.4+p.z);if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+   const x=(p.x+Math.sin(t*.0004+p.p)*.012)*W,y=p.y*H,r=4+p.z*9;c.globalAlpha=.25+.45*Math.abs(Math.sin(t*.001+p.p));c.drawImage(spr[p.k],x-r,y-r,r*2,r*2)}
+  c.globalAlpha=1};
  requestAnimationFrame(frame);
 }
 
-/* Brillo que sigue al cursor dentro de los paneles */
-document.addEventListener('pointermove',e=>{const p=e.target.closest?.('.panel,.hero');if(p){const r=p.getBoundingClientRect();p.style.setProperty('--mx',e.clientX-r.left+'px');p.style.setProperty('--my',e.clientY-r.top+'px')}});
+/* Brillo que sigue al cursor (solo con ratón; en pantallas táctiles no hace nada) */
+if(matchMedia('(hover:hover)').matches){let raf=0,ev;document.addEventListener('pointermove',e=>{ev=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const p=ev.target.closest?.('.panel,.hero');if(p){const r=p.getBoundingClientRect();p.style.setProperty('--mx',ev.clientX-r.left+'px');p.style.setProperty('--my',ev.clientY-r.top+'px')}})})}
 
 /* Música original (chiptune de aventura, 132 bpm) + efectos, todo sintetizado en el navegador */
 const AC=window.AudioContext||window.webkitAudioContext,D=.227,B=[48,43,45,41],mtof=m=>440*2**((m-69)/12);
