@@ -21,15 +21,32 @@ function enhance(scene){
  scene.children.filter(o=>o.isGroup&&o.position.y===-.36&&o.children[0]?.geometry?.type==='ConeGeometry').forEach(o=>scene.remove(o));
  const C=(h)=>new THREE.Color(h),green=C(0x3f7a47),rock=C(0x6f7f8f),snow=C(0xf4f8f6),tmp=new THREE.Color();
  const mountain=(x,z,h,r,snowy)=>{
-  const geo=new THREE.ConeGeometry(r,h,10,6,true),p=geo.attributes.position,col=[];
-  for(let i=0;i<p.count;i++){
-   const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),t=(Y+h/2)/h,n=Math.sin(X*.9+Z*.5+Y*.7)*Math.cos(Z*.8-X*.6+Y*1.3),w=t<.97?1:0;
-   p.setXYZ(i,X+n*r*.16*w,Y+n*h*.05*w,Z+Math.cos(X*1.1+Y)*r*.12*w);
-   tmp.copy(green).lerp(rock,Math.min(1,t*2.2));
-   if(snowy&&t>.62+n*.06)tmp.lerp(snow,Math.min(1,(t-.55)*5));
-   col.push(tmp.r,tmp.g,tmp.b);
+  // Silueta irregular por anillos: evita el aspecto de cono perfecto y crea riscos naturales.
+  const seg=11,rings=6,verts=[],colors=[],indices=[];
+  const seed=Math.abs(Math.sin(x*12.7+z*4.1))*1000;
+  for(let j=0;j<=rings;j++){
+   const t=j/rings,y=-h/2+h*t;
+   for(let i=0;i<seg;i++){
+    const a=i/seg*Math.PI*2,noise=Math.sin(a*3+seed)*.10+Math.cos(a*5-seed*.4)*.055;
+    const taper=Math.pow(1-t,.72),rr=r*taper*(1+noise*(.35+t));
+    const ridge=Math.sin(a*2+seed)*h*.018*t;
+    const X=Math.cos(a)*rr+Math.sin(a*4+seed)*r*.035*t;
+    const Z=Math.sin(a)*rr+Math.cos(a*3-seed)*r*.035*t;
+    verts.push(X,y+ridge,Z);
+    const shade=Math.max(0,Math.min(1,t*2.15+noise*.3));
+    tmp.copy(green).lerp(rock,shade);
+    if(snowy&&t>.68+noise*.18)tmp.lerp(snow,Math.max(0,Math.min(1,(t-.64)*5.2)));
+    colors.push(tmp.r,tmp.g,tmp.b);
+   }
   }
-  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+  for(let j=0;j<rings;j++)for(let i=0;i<seg;i++){
+   const a=j*seg+i,b=j*seg+(i+1)%seg,c=(j+1)*seg+i,d=(j+1)*seg+(i+1)%seg;
+   indices.push(a,b,c,b,d,c);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
   const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));
   m.position.set(x,-.38+h/2,z);m.rotation.y=x*.37;scene.add(m);
  };
@@ -52,6 +69,43 @@ function enhance(scene){
   put(trunk,.27);put(low,1.03);put(up,1.43);low.setColorAt(k,hsl(hue,.5,lum));up.setColorAt(k,hsl(hue,.5,lum+.07));k++;
  }
  [trunk,low,up].forEach(im=>{im.count=k;im.frustumCulled=false;im.castShadow=false;scene.add(im)});
+
+ // Árboles de copa ancha: siluetas orgánicas para romper la repetición de los pinos.
+ const broadCount=26,bt=new THREE.InstancedMesh(new THREE.CylinderGeometry(.10,.17,1.25,7),mat(0x68472f),broadCount);
+ const crowns=[0,1,2].map((_,i)=>new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),mat(0xffffff,{flatShading:true}),broadCount));
+ let bi=0;
+ for(let i=0;i<90&&bi<broadCount;i++){
+  const a=R()*Math.PI*2,d=14+R()*10,x=Math.cos(a)*d,z=Math.sin(a)*d;
+  if(nearLake(x,z,8)||Math.hypot(x,z)<12.5)continue;
+  const s=1.05+R()*.65,baseY=-.34;
+  m4.compose(P.set(x,baseY+.62*s,z),q.setFromEuler(e.set(0,R()*6,0)),S.set(s,s,s));bt.setMatrixAt(bi,m4);
+  for(let j=0;j<3;j++){
+   const ox=(R()-.5)*.42,oz=(R()-.5)*.42,oy=1.15+j*.34;
+   m4.compose(P.set(x+ox,baseY+oy*s,z+oz),q.setFromEuler(e.set(R()*.2,R()*6,R()*.2)),S.set(s*(.72+R()*.22),s*(.58+R()*.18),s*(.72+R()*.22)));
+   crowns[j].setMatrixAt(bi,m4);
+   crowns[j].setColorAt(bi,hsl(.29+R()*.055,.48,.22+j*.055));
+  }
+  bi++;
+ }
+ bt.count=bi;bt.frustumCulled=false;scene.add(bt);
+ crowns.forEach(im=>{im.count=bi;im.frustumCulled=false;scene.add(im)});
+
+ // Rocas de pradera y pequeñas matas en primer plano; mantienen despejada la superficie del tablero.
+ const stoneGeo=new THREE.DodecahedronGeometry(1,1),stoneMat=mat(0x77796d);
+ const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,54);
+ const tuftGeo=new THREE.ConeGeometry(.075,.42,5),tufts=new THREE.InstancedMesh(tuftGeo,mat(0xffffff,{flatShading:true}),190);
+ for(let i=0;i<54;i++){
+  const a=R()*Math.PI*2,d=10.5+R()*13,x=Math.cos(a)*d,z=Math.sin(a)*d;
+  const sc=.16+R()*.34;
+  m4.compose(P.set(x,-.22+sc*.18,z),q.setFromEuler(e.set(R()*.2,R()*6,R()*.2)),S.set(sc*1.35,sc*.72,sc));
+  stones.setMatrixAt(i,m4);
+ }
+ for(let i=0;i<190;i++){
+  const a=R()*Math.PI*2,d=9.2+R()*15,x=Math.cos(a)*d,z=Math.sin(a)*d,sc=.55+R()*.9;
+  m4.compose(P.set(x,-.12+sc*.19,z),q.setFromEuler(e.set((R()-.5)*.24,R()*6,(R()-.5)*.24)),S.set(sc,sc,sc));
+  tufts.setMatrixAt(i,m4);tufts.setColorAt(i,hsl(.25+R()*.08,.52,.25+R()*.16));
+ }
+ stones.frustumCulled=false;tufts.frustumCulled=false;scene.add(stones,tufts);
 
  // Hierba alta (la de los encuentros salvajes) alrededor de la arena
  const blade=new THREE.ConeGeometry(.05,.6,4),gm=mat(0xffffff,{flatShading:true});
