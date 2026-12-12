@@ -41,7 +41,7 @@ function enhance(scene){
   }
   for(let j=0;j<rings;j++)for(let i=0;i<seg;i++){
    const a=j*seg+i,b=j*seg+(i+1)%seg,c=(j+1)*seg+i,d=(j+1)*seg+(i+1)%seg;
-   indices.push(a,b,c,b,d,c);
+   indices.push(a,c,b,b,c,d); // normales orientadas hacia el exterior
   }
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
