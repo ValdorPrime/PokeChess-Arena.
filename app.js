@@ -1,6 +1,6 @@
 
 import * as THREE from 'https://esm.sh/three@0.160.0';
-import {enhance} from './scenery.js?v=mountain-ring-3';
+import {enhance} from './scenery.js?v=closed-ridge-4';
 import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import {Chess} from 'https://esm.sh/chess.js@1.4.0';
