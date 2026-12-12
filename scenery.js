@@ -7,7 +7,7 @@ const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:1,...o});
 const clouds=[],grass=[],balls=[];let petals=null;
 const nearLake=(x,z,r)=>Math.hypot(x-17,z+13)<r;
 
-function enhance(scene){
+export function enhance(scene){
  // Cielo con degradado + niebla atmosférica que funde el horizonte
  const sky=scene.children.find(o=>o.geometry?.parameters?.radius===95),cv=document.createElement('canvas');
  cv.width=4;cv.height=256;const g=cv.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
