@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+/* PokéChess Arena · tema Pokédex / pantalla de batalla (se carga DESPUÉS de styles.css) */
+:root{--pk-red:#e3350d;--pk-red-d:#9b1d0a;--pk-blue:#3b4cca;--pk-yellow:#ffde00;--pk-ink:#1d2330;--pk-navy:#10172d;--pk-cream:#fffbea;--lens:#4fd1ff;--px:'Press Start 2P',Inter,monospace}
+body{background:radial-gradient(ellipse at 50% -20%,#2a3b86 0,transparent 55%),linear-gradient(#101a33,#0a0f1f)}
+:focus-visible{outline:3px solid var(--pk-yellow);outline-offset:2px}
+
+/* Cabecera: carcasa roja de Pokédex con lente azul y LEDs */
+header{height:80px;background:linear-gradient(#f0452a,#c92a10 55%,#a8200b);border-bottom:6px solid var(--pk-ink);box-shadow:0 8px 30px #000a}
+.logo{width:54px;height:54px;border:4px solid #fff;border-radius:50%;font-size:0;background:radial-gradient(circle at 32% 28%,#fff 0 9%,transparent 10%),radial-gradient(circle,#8fe9ff,#1da1e6 55%,#0b5aa5);box-shadow:0 0 0 4px var(--pk-ink),0 0 24px #4fd1ffaa}
+.logo:before,.logo:after{display:none}
+.brand:after{content:"";width:10px;height:10px;border-radius:50%;margin:-20px 40px 0 6px;background:#ff8a7a;box-shadow:18px 0 #ffd23f,36px 0 #3ddc84,0 0 0 2px var(--pk-ink),18px 0 0 2px var(--pk-ink),36px 0 0 2px var(--pk-ink)}
+.brand b{font:400 clamp(10px,1.8vw,14px) var(--px);color:#fff;text-shadow:2px 2px 0 var(--pk-red-d);letter-spacing:0}
+.brand small{color:#ffe9a8;font-weight:700}
+header>span{background:#0e3b1f;color:#7dffb0;border:3px solid var(--pk-ink);border-radius:8px;font:400 8px var(--px);letter-spacing:0;padding:9px 11px}
+
+/* Título tipo logo: amarillo con contorno azul */
+.hero{border:3px solid var(--pk-ink);border-left:8px solid var(--pk-red);background:linear-gradient(110deg,#1a2547,#10172d 70%);box-shadow:0 0 0 2px #fffbea22,0 14px 30px #0008}
+.hero h1,.introcard h1{font-family:var(--px);font-weight:400;line-height:1.5;color:var(--pk-yellow);letter-spacing:1px;text-shadow:-3px -3px 0 var(--pk-blue),3px -3px 0 var(--pk-blue),-3px 3px 0 var(--pk-blue),3px 3px 0 var(--pk-blue),0 7px 0 #26308f}
+.hero h1{font-size:clamp(14px,2.6vw,24px)}
+.eyebrow{font-family:var(--px);font-size:8px;letter-spacing:1px;color:#8fe9ff}
+.hero:after{color:#fffbea55}
+
+/* Cuadro de diálogo estilo juego */
+.status,#tip{background:var(--pk-cream);color:var(--pk-ink)!important;border:3px solid var(--pk-ink);border-radius:8px;box-shadow:0 0 0 3px var(--pk-cream),0 0 0 6px var(--pk-ink);font:700 11px/1.6 Inter}
+.status{margin:6px}
+#tip{position:relative;padding:11px 24px 11px 12px;margin:8px 6px 6px}
+#tip:after{content:"▼";position:absolute;right:8px;bottom:5px;font-size:9px;color:var(--pk-red);animation:pkblink 1s steps(2) infinite}
+@keyframes pkblink{50%{opacity:0}}
+
+/* Paneles */
+.panel{background:linear-gradient(#1a2547,#10172d);border:3px solid var(--pk-ink);box-shadow:0 0 0 2px var(--pk-red),0 18px 40px #000a;border-radius:14px}
+.game:before,.side .panel:before{height:6px;background:linear-gradient(90deg,var(--pk-red) 0 47%,var(--pk-ink) 47% 53%,#fff 53%)}
+.side h3,.team h3{font:400 9px/1.6 var(--px);color:var(--pk-yellow);letter-spacing:0}
+#turn{font:400 10px/1.6 var(--px)!important;color:#fff!important;letter-spacing:0}
+.bar{border-bottom-color:#ffffff22}
+
+/* Relojes = placas de vida de batalla */
+.clock{position:relative;min-width:104px;padding:7px 10px 17px;background:var(--pk-cream);color:var(--pk-ink);border:3px solid var(--pk-ink);border-radius:10px;font:400 11px var(--px)}
+.clock small{font:400 7px var(--px);color:var(--pk-ink);margin-bottom:5px}
+.clock:before,.clock:after{content:"";position:absolute;left:8px;bottom:6px;height:6px;border-radius:4px}
+.clock:before{right:8px;background:#2b3345;box-shadow:0 0 0 1px var(--pk-ink)}
+.clock:after{width:calc((100% - 16px)*var(--hp,1));background:#3ddc6b;transition:width .9s linear,background .4s}
+.clock[data-hp=mid]:after{background:#ffc400}.clock[data-hp=low]:after{background:var(--pk-red)}
+.clock.active{background:#fff6b8;color:var(--pk-ink);border-color:var(--pk-ink);box-shadow:0 0 0 3px var(--pk-yellow),0 0 22px #ffde0099;transform:translateY(-2px)}
+
+/* Pantalla del tablero */
+#board3d{border:6px solid var(--pk-ink);border-radius:14px;box-shadow:0 0 0 3px var(--pk-red),inset 0 0 0 3px #fffbea66,0 14px 30px #000b}
+.hintdrag{background:var(--pk-cream);color:var(--pk-ink);border:2px solid var(--pk-ink);font-weight:700}
+
+/* Botones: teclas gruesas de consola */
+.controls .btn,.controls select,.btn,select{color:var(--pk-ink);background:linear-gradient(#fffdf0,#f0e6c0);border:3px solid var(--pk-ink);border-radius:10px;box-shadow:0 4px 0 var(--pk-ink);font:700 12px Inter;text-shadow:none;transition:transform .1s,box-shadow .1s}
+.controls .btn:hover,.btn:hover,select:hover{background:linear-gradient(#fff,#ffe98a);color:var(--pk-ink);border-color:var(--pk-ink);transform:translateY(-2px);box-shadow:0 6px 0 var(--pk-ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pk-ink)}
+.primary{background:linear-gradient(#ff6a4d,var(--pk-red))!important;color:#fff!important;border:3px solid var(--pk-ink)!important;box-shadow:0 4px 0 var(--pk-ink)!important;text-shadow:0 2px 0 #7a1706!important}
+.primary:hover{background:linear-gradient(#ff8468,#f04420)!important;color:#fff!important}
+option{background:var(--pk-cream);color:var(--pk-ink)}
+
+/* Equipos = entradas de Pokédex */
+.tabs button{background:#0b1226;border:3px solid var(--pk-ink);color:#9fb0d8;font:400 8px var(--px)}
+.tabs .active{background:var(--pk-red);color:#fff;border-color:var(--pk-ink)}.tabs .active:before{content:"▶ "}
+.mon{background:linear-gradient(var(--pk-cream),#f1e8c4);border:2px solid var(--pk-ink);box-shadow:0 3px 0 #0007}
+.mon b{color:var(--pk-ink)}.mon small{color:#6b6a5a}.mon small.dexno{color:var(--pk-red-d);font:400 7px var(--px);margin-top:4px}
+.mon img{width:46px;height:46px;padding:3px;border:2px solid var(--pk-ink);border-radius:50%;background:radial-gradient(circle,#fffffff0 0 52%,transparent 54%),linear-gradient(var(--pk-red) 0 46%,var(--pk-ink) 46% 54%,#fff 54%)}
+.mon em{background:var(--pk-ink);color:var(--pk-yellow);border-radius:6px;padding:4px 6px;font:400 8px var(--px)}
+.log div{color:#dfe7ff}.muted{color:#aebbe0}
+
+/* Ventana de selección = Pokédex abierta */
+.overlay{background:#050a1af2}
+.setup{background:linear-gradient(#1a2547,#10172d);border:4px solid var(--pk-ink);box-shadow:0 0 0 3px var(--pk-red),0 30px 90px #000}
+.setup:before{content:"POKÉDEX · EQUIPO DE ENTRENADOR";background:linear-gradient(#f0452a,#b52410);border-bottom:5px solid var(--pk-ink);color:#fff;font:400 9px var(--px);letter-spacing:0;padding:16px 70px 16px 22px}
+.setup:after{content:"";position:absolute;top:9px;right:16px;width:28px;height:28px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 32% 28%,#fff 0 12%,transparent 13%),radial-gradient(#8fe9ff,#1da1e6 60%,#0b5aa5);box-shadow:0 0 0 3px var(--pk-ink)}
+.setup h2{font:400 15px/1.5 var(--px);color:var(--pk-yellow);text-shadow:2px 2px 0 var(--pk-blue)}
+.team{background:#0b1226;border:3px solid var(--pk-ink)}
+.team:first-child{border-top:6px solid var(--pk-red)}.team:last-child{border-top:6px solid var(--pk-blue)}
+.team:last-child h3:before{content:"🔵  "}
+.pick label,.setupfoot label{color:#fff}
+
+/* Pantalla de entrada: ruta con montañas, colinas y Poké Ball que se sacude */
+#intro{background:linear-gradient(#4aa8ee 0,#a9e0f7 52%,#e9f7d2 72%)}
+#intro:before{z-index:1;opacity:1;background:radial-gradient(ellipse 60% 36% at 20% 100%,#44a043 0 98%,transparent 100%),radial-gradient(ellipse 70% 44% at 80% 100%,#2f8a36 0 98%,transparent 100%),radial-gradient(ellipse 130% 26% at 50% 100%,#23662c 0 98%,transparent 100%)}
+#intro:after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:20%;height:34%;background:linear-gradient(#f4f8f6 0 18%,#8aa6bd 18%);clip-path:polygon(0 100%,10% 38%,20% 72%,34% 12%,48% 78%,62% 26%,76% 82%,90% 34%,100% 100%)}
+.introcard{z-index:2;background:#10172df2;border:4px solid var(--pk-cream);border-radius:14px;box-shadow:0 0 0 4px var(--pk-ink),0 30px 80px #0009}
+.introcard h1{font-size:clamp(18px,4.6vw,32px)}
+.introcard p{color:#d6def7}
+.introball{width:108px;height:108px;border:6px solid var(--pk-ink);background:linear-gradient(var(--pk-red) 0 45%,var(--pk-ink) 45% 55%,#fff 55%);box-shadow:inset -10px -10px 0 #0002,0 14px 0 #0003;animation:pkwobble 2.8s ease-in-out infinite}
+.introball:after{border:6px solid var(--pk-ink);background:#fff;box-shadow:0 0 0 3px #fff}
+@keyframes pkwobble{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(-24deg)}70%{transform:rotate(20deg)}78%{transform:rotate(-10deg)}86%{transform:rotate(5deg)}}
+.introenter{background:linear-gradient(#ff6a4d,var(--pk-red));color:#fff;border:3px solid var(--pk-ink);border-radius:10px;font:400 10px var(--px);letter-spacing:0;padding:16px 22px;box-shadow:0 5px 0 var(--pk-ink);animation:pkpulse 1.4s ease-in-out infinite}
+@keyframes pkpulse{50%{transform:scale(1.05)}}
+.footer{font:400 8px var(--px);color:#8fa0d6;letter-spacing:0;line-height:2}
+@media(max-width:540px){.brand:after{display:none}.setup:before{padding-right:60px}.clock{min-width:92px}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
