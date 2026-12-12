@@ -4,7 +4,7 @@ import * as THREE from 'https://esm.sh/three@0.160.0';
 
 const R=(()=>{let s=11;return()=>(s=s*16807%2147483647)/2147483647})();
 const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:1,...o});
-const clouds=[],grass=[],balls=[];let petals=null,done=false;
+const clouds=[],grass=[],balls=[];let petals=null;
 const nearLake=(x,z,r)=>Math.hypot(x-17,z+13)<r;
 
 function enhance(scene){
@@ -182,12 +182,7 @@ function tick(now){
  a.needsUpdate=true;
 }
 
-// Se engancha al primer render para decorar la escena sin editar app.js
-const render=THREE.WebGLRenderer.prototype.render;
-THREE.WebGLRenderer.prototype.render=function(s,c){
- if(!done&&s?.isScene){done=true;try{enhance(s)}catch(err){console.warn('scenery.js:',err)}}
- return render.call(this,s,c);
-};
+// La función enhance(scene) se invoca explícitamente desde app.js al terminar init().
 
 // HUD: relojes como barras de vida y número de Pokédex en cada ficha
 function hud(){
