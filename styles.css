@@ -87,3 +87,58 @@ header{border-bottom-color:#35666a;background:linear-gradient(90deg,#07151bea,#1
 .roster .mon{border-color:#315a60;background:#102a30}
 .foot,.footer{color:#83bcb6}
 @media(max-width:760px){.panel,.setup{border-radius:18px}.team{border-radius:17px}.btn,select{border-radius:12px}}
+
+/* POKÉCHESS ARENA — POKÉMON BATTLE UI / RED • BLACK • GOLD */
+:root{--poke-red:#e94343;--poke-gold:#ffd34e;--poke-cream:#fff7e7;--poke-ink:#090b10;--poke-steel:#1a202b;--poke-line:#48505b;--cyan:var(--poke-gold);--gold:var(--poke-gold);--line:var(--poke-line);--panel:var(--poke-steel)}
+html{background:#080a0f}
+body{color:#fffaf0;background:radial-gradient(ellipse at 50% -15%,#79232c66,transparent 48%),radial-gradient(ellipse at 100% 65%,#b17d1b22,transparent 34%),linear-gradient(145deg,#090b10,#11151d 48%,#090b10)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.13;background-image:radial-gradient(#fff .65px,transparent .65px);background-size:18px 18px}
+header{height:76px;padding-inline:clamp(14px,4vw,54px);background:linear-gradient(90deg,#090b10f5,#191d26f2 50%,#090b10f5);border-bottom:2px solid var(--poke-red);box-shadow:0 8px 35px #0009}
+.logo{width:43px;height:43px;border:3px solid #10131a;border-radius:50%;position:relative;overflow:hidden;font-size:0;background:linear-gradient(to bottom,#e94343 0 47%,#11151d 47% 55%,#fff8e9 55%);box-shadow:0 0 0 2px var(--poke-gold),0 0 22px #ef414155}
+.logo:before{content:"";position:absolute;left:0;right:0;top:46%;height:9%;background:#11151d}
+.logo:after{content:"";position:absolute;width:12px;height:12px;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #11151d;border-radius:50%;background:#fff8e9}
+.brand b{font-size:clamp(12px,2vw,17px);letter-spacing:1.6px;color:#fff}.brand small{color:#f5cf69}
+header>span{color:#ffe7a1;background:#4b171d;border:1px solid #e94a4a;padding:8px 12px;border-radius:999px;font-weight:800;letter-spacing:1.4px}
+main{max-width:1500px}
+.hero{position:relative;padding:20px 22px;margin:0 0 18px;border:1px solid #44404a;border-left:5px solid var(--poke-red);border-radius:15px;background:linear-gradient(110deg,#1a1d26ed,#10131be8 65%,#35171be0);box-shadow:0 14px 38px #0005;overflow:hidden}
+.hero:after{content:"POKÉMON TRAINER  /  BATTLE DIVISION";position:absolute;right:18px;top:13px;color:#e8c96e66;font:800 9px Inter;letter-spacing:2px}
+.eyebrow{color:#ffd34e;letter-spacing:2.6px}.hero h1{color:#fff8e9;text-shadow:0 3px 0 #84212a,0 8px 24px #0009}.hero p{color:#c3c6ce}
+.status{background:linear-gradient(100deg,#471b20,#23171c);border:1px solid #d94a4b;color:#ffe49a;border-radius:9px;font-weight:700}
+.layout{gap:18px}
+.panel{background:linear-gradient(145deg,#20242d,#12161e 72%);border:1px solid #55515a;border-radius:17px;box-shadow:0 18px 48px #0008,inset 0 1px #ffffff12}
+.game{position:relative}
+.game:before,.side .panel:before{content:"";display:block;height:4px;margin:-17px -17px 14px;background:linear-gradient(90deg,var(--poke-red),var(--poke-gold),#fff3d0,var(--poke-red));border-radius:16px 16px 0 0}
+.side .panel:before{margin:-18px -18px 14px}
+#turn{color:#ffe08a!important;text-transform:uppercase}
+.clock{background:#090c12;border:1px solid #55515a;color:#fff7e8}.clock small{color:#b8bec8}
+.clock.active{background:linear-gradient(145deg,#531b22,#241318);border-color:#f04d4d;color:#ffe28c;box-shadow:0 0 20px #ec414133}
+#board3d{border:3px solid #f5d66d;border-radius:13px;box-shadow:0 0 0 1px #17191f,0 15px 38px #0009}
+.hintdrag{background:#0b0d12ed;border:1px solid #f1ca52;color:#fff1bc;font-weight:700}
+.controls .btn,.controls select,.btn,select{color:#fff8e9;background:linear-gradient(145deg,#292d36,#171a22);border:1px solid #5b6069;border-radius:9px;font-weight:800}
+.controls .btn:hover,.btn:hover,select:hover{border-color:#ffd34e;color:#ffe08a;background:#38262a;transform:translateY(-1px)}
+.primary{color:#17120a!important;background:linear-gradient(110deg,#ffe27a,#f6b92f 55%,#e99a27)!important;border:1px solid #fff0a8!important;box-shadow:0 6px 20px #e6a52d33;text-shadow:0 1px #fff8}
+.primary:hover{background:linear-gradient(110deg,#fff0a8,#ffd34e)!important;color:#111!important}
+.side h3{color:#ffe08a;text-transform:uppercase;letter-spacing:1.5px}
+.tabs button{background:#10131a;border:1px solid #454b55;color:#b9bec8}.tabs .active{background:linear-gradient(110deg,#631f27,#32171d);border-color:#ed5555;color:#ffe6a1}
+.mon{background:linear-gradient(110deg,#11151d,#20232c);border:1px solid #444b55;border-radius:10px}.mon b{color:#fff7e8}.mon small{color:#c0c4cb}.mon em{color:#ffd34e}
+.log div{border-color:#ffffff18;color:#e4e1dc}.muted{color:#b9bec8}.footer{color:#d9b85c;letter-spacing:2.8px}
+.overlay{background:#05060af0;backdrop-filter:blur(12px)}
+.setup{position:relative;background:linear-gradient(145deg,#222630,#10131a 70%);border:1px solid #82704b;border-radius:17px;box-shadow:0 30px 100px #000e,0 0 0 1px #edc84a22}
+.setup:before{content:"POKÉDEX  •  TRAINER LOADOUT";display:block;margin:-22px -22px 18px;padding:13px 22px;background:linear-gradient(90deg,#a9212c,#651923 70%,#251319);border-bottom:2px solid #ffd34e;border-radius:16px 16px 0 0;color:#fff4d2;font:800 10px Orbitron;letter-spacing:2px}
+.setup h2{color:#fff4d8}.setup>p{color:#c2c4ca}.teams{gap:14px}
+.team{position:relative;overflow:hidden;background:linear-gradient(145deg,#171b24,#0d1017);border:1px solid #555b64;border-radius:12px}
+.team:first-child{border-top:3px solid #e84a4a}.team:last-child{border-top:3px solid #f0cf59}
+.team h3{color:#ffe18a}.team:first-child h3:before{content:"🔴  "}.team:last-child h3:before{content:"⚫  "}
+.pick label{color:#f0e7d2;font-weight:700}.pick select,.setup select{background:#111720;border:1px solid #565d68;color:#fff8e9}
+.setupfoot{border-top:1px solid #ffffff20;color:#d2c9b5}.setupfoot label{color:#ffe08a;font-weight:800}
+.onlinebox input{background:#0d1118;border:1px solid #65616a;color:#fff}.roominfo{background:#24171b;border:1px solid #c34b4b;color:#fff1c9}.onlinebox .muted{color:#c3c4c9}
+#intro{background:radial-gradient(ellipse at 50% 28%,#b92b35 0%,#671b25 34%,transparent 70%),linear-gradient(180deg,#11141c,#07090e)}
+#intro:before{opacity:.9;background:radial-gradient(ellipse at 50% 100%,#24272d 0 33%,transparent 34%),linear-gradient(180deg,transparent 0 48%,#080a0f 48% 100%)}
+.introcard{border:1px solid #e8c65b;border-radius:18px;background:linear-gradient(145deg,#242832f2,#10131bf5);box-shadow:0 35px 120px #000e,0 0 0 7px #e6c44b14}
+.introball{width:106px;height:106px;border:6px solid #0b0d12;background:linear-gradient(#e94242 0 46%,#101218 46% 55%,#fff8e9 55%);box-shadow:0 0 0 2px #f4d05c,0 0 42px #f4c84c55}
+.introball:after{border:6px solid #11151c;background:#fff;border-radius:50%;box-shadow:0 0 0 3px #f6d66e}
+.introcard .eyebrow{color:#ffd75b}.introcard h1{color:#fff7e6;text-shadow:0 3px #8d1e29,0 10px 30px #000}.introcard p{color:#e0d9ca}
+.introenter{background:linear-gradient(110deg,#ffe27a,#f5b72e);color:#17120a;border:1px solid #fff0a8;border-radius:8px;box-shadow:0 8px 25px #e6a52d44}
+.onlinebox .online-actions .primary{color:#17120a!important}
+@media(max-width:850px){.hero{padding:18px 15px}.hero:after{display:none}.game:before{margin:-9px -9px 12px}.side .panel:before{margin:-15px -15px 12px}}
+@media(max-width:540px){header{height:64px}.brand b{font-size:12px}.hero{border-radius:12px}.hero h1{font-size:23px}.setup:before{margin:-16px -16px 15px;padding:12px 16px}.controls .btn,.controls select{min-height:44px}}
