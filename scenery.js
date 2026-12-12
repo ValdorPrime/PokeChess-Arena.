@@ -56,6 +56,43 @@ export function enhance(scene){
  // Picos de cierre: anillo solapado que tapa el borde cuadrado del terreno.
  for(let i=0;i<38;i++){const a=i/38*6.283+R()*.08,d=83+R()*5;mountain(Math.cos(a)*d,Math.sin(a)*d,25+R()*16,18+R()*5,true)}
 
+ // Muralla montañosa continua: cierra los huecos del horizonte desde cualquier orientación.
+ // Doble pared con crestas irregulares; el jugador siempre mira hacia el interior del valle.
+ {
+  const seg=144,verts=[],colors=[],indices=[];
+  const inner=101,outer=108;
+  const ridge=[];
+  for(let i=0;i<seg;i++){
+   const a=i/seg*Math.PI*2;
+   const wave=Math.sin(a*7+1.1)*4.2+Math.sin(a*13-.7)*2.4+Math.cos(a*3)*2.8;
+   ridge.push(36+wave);
+  }
+  const base=-.42;
+  for(let i=0;i<seg;i++){
+   const a=i/seg*Math.PI*2, h=ridge[i];
+   const colBase=new THREE.Color(0x355b43),colMid=new THREE.Color(0x536b70),colTop=new THREE.Color(0x819096);
+   for(const rad of [inner,outer]){
+    for(const [y,col] of [[base,colBase],[h*.58,colMid],[h,colTop]]){
+     verts.push(Math.cos(a)*rad,y,Math.sin(a)*rad);
+     colors.push(col.r,col.g,col.b);
+    }
+   }
+  }
+  for(let i=0;i<seg;i++){
+   const n=(i+1)%seg,ib=i*6,nb=n*6;
+   // Cara interior, cara exterior y lomo superior: sin ventanas entre segmentos.
+   indices.push(ib,nb,ib+1,nb,nb+1,ib+1);
+   indices.push(ib+3,ib+4,nb+3,nb+3,ib+4,nb+4);
+   indices.push(ib+2,nb+2,ib+5,nb+2,nb+5,ib+5);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  const wall=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide,flatShading:true}));
+  wall.frustumCulled=false;wall.renderOrder=1;scene.add(wall);
+ }
+
  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3();
  const hsl=(h,s,l)=>tmp.setHSL(h,s,l,THREE.SRGBColorSpace);
 
