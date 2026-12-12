@@ -1,6 +1,6 @@
 
 import * as THREE from 'https://esm.sh/three@0.160.0';
-import {enhance} from './scenery.js?v=forest-overhaul-2';
+import {enhance} from './scenery.js?v=mountain-ring-3';
 import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import {Chess} from 'https://esm.sh/chess.js@1.4.0';
@@ -34,7 +34,7 @@ const grassMat=new THREE.MeshStandardMaterial({color:0xffffff,map:meadowTexture,
 const dirtMat=new THREE.MeshStandardMaterial({color:0xffffff,map:earthTexture,roughness:1});
 const earth=new THREE.Mesh(new THREE.BoxGeometry(25,.9,25),[dirtMat,dirtMat,grassMat,dirtMat,dirtMat,dirtMat]);earth.position.y=-.8;earth.receiveShadow=true;scene.add(earth);
 // El campo se integra con un valle amplio: el suelo continúa más allá del antiguo borde cuadrado.
-const valleyGround=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0xffffff,map:meadowTexture,roughness:1}));
+const valleyGround=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0xffffff,map:meadowTexture,roughness:1}));
 valleyGround.rotation.x=-Math.PI/2;valleyGround.position.y=-.345;valleyGround.receiveShadow=true;scene.add(valleyGround);
 // Cordillera envolvente en varias capas para cerrar el horizonte desde cualquier giro de cámara.
 const mountainMats=[0x526d70,0x647d7a,0x74877c,0x435f65].map(color=>new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true}));
