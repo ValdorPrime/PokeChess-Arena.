@@ -1,86 +1,121 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap');
-/* PokéChess Arena · capa cinematográfica (vidrio, neón, tipografía grande). Se carga DESPUÉS de pokeui.css */
-:root{--px:'Space Mono',monospace;--disp:Anton,Impact,sans-serif;--glass:linear-gradient(155deg,#ffffff1c,#ffffff06);--edge:#ffffff26;--vio:#8b5cf6;--mag:#ff3ea5;--org:#ff8a3d;--teal:#2dd4bf}
-body{background:radial-gradient(ellipse 80% 50% at 15% -10%,#5b21b64d,transparent 60%),radial-gradient(ellipse 60% 40% at 90% 10%,#ff3ea526,transparent 60%),radial-gradient(ellipse 70% 50% at 50% 110%,#ff8a3d1f,transparent 60%),#05060d}
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap');
+/* PokéChess Arena · capa de interfaz (se carga después de styles.css y pokeui.css)
+   Mundo: noche de arena. Paleta de las cuatro Balls: Poké (rojo) = blancas, Great (azul) = negras,
+   Ultra (amarillo) = selección y turno activo, Master (violeta) = solo atmósfera de la intro.
+   Tipografía: Big Shoulders Display (marcador de arena) + Figtree (lectura).
+   Gesto firma: el tiempo es una barra de vida. Sin desenfoques, sin animaciones infinitas (rendimiento). */
+:root{color-scheme:dark;--night:#0b0f24;--surface:#121838;--raise:#1a2250;--line:#2c3874;--ink:#eef1ff;--ink2:#b4bdf0;--ink3:#8d99d9;
+--poke:#d6341f;--poke-h:#e24229;--great:#2f66d6;--ultra:#ffc933;--ok:#35d07f;--warn:#ffb020;--bad:#ff5a4d;
+--disp:'Big Shoulders Display','Arial Narrow',sans-serif;--px:'Figtree',system-ui,sans-serif}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+html{accent-color:var(--poke)}
+body{background:radial-gradient(ellipse 90% 60% at 50% -10%,#1d2766,transparent 65%),var(--night);color:var(--ink);font-family:var(--px)}
+::selection{background:var(--ultra);color:#14173a}
+input,select,textarea{caret-color:var(--ultra)}
+:focus-visible{outline:3px solid var(--ultra);outline-offset:3px}
 main{position:relative;z-index:1}
-#fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-@keyframes pkrise{from{opacity:0;transform:translateY(28px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
-@keyframes pkshine{to{background-position:-220% 0}}
-@keyframes pkglow{50%{box-shadow:0 0 0 4px #05060d,0 0 40px #4fd1ffcc}}
+#fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
 
-/* Cabecera de cristal con línea de neón */
-header{background:#05060dcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--edge);box-shadow:0 10px 40px #000a}
-header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--mag),var(--org),var(--vio),transparent)}
-.logo{animation:pkglow 3s ease-in-out infinite}
-.brand:after{display:none}
-.brand b{font:400 clamp(16px,3.4vw,22px) var(--disp);letter-spacing:.12em;text-shadow:none}
-.brand small{font:400 9px var(--px);letter-spacing:.22em;color:#ffffff88}
-header>span{border:1px solid var(--edge);background:#ffffff0d;color:var(--teal);border-radius:99px;font:400 10px var(--px);letter-spacing:.14em}
+/* Cabecera */
+header{height:64px;background:var(--night);border-bottom:1px solid var(--line);box-shadow:0 6px 18px #0007}
+header:after,.brand:after,header>span{display:none}
+.logo{width:40px;height:40px;border:0;border-radius:0;font-size:0;box-shadow:none;animation:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23fff' stroke='%230b0f24' stroke-width='3'/%3E%3Cpath d='M2 20a18 18 0 0 1 36 0z' fill='%23d6341f'/%3E%3Cpath d='M2 20h36' stroke='%230b0f24' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='6' fill='%23fff' stroke='%230b0f24' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
+.logo:before,.logo:after{display:none}
+.brand b{font:800 1.625rem/1 var(--disp);letter-spacing:.02em;color:var(--ink);text-shadow:none}
+.brand small{font:500 .75rem var(--px);letter-spacing:0;color:var(--ink3)}
 
-/* Títulos enormes con degradado animado */
-.hero,.panel{background:radial-gradient(340px circle at var(--mx,50%) var(--my,0%),#ffffff1a,transparent 60%),var(--glass),#0a0e1ecc;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:22px;box-shadow:0 30px 80px #000b,inset 0 1px 0 #ffffff30}
-.hero h1,.introcard h1{font:400 clamp(34px,8vw,68px)/1 var(--disp);letter-spacing:.03em;text-transform:uppercase;text-shadow:none;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(100deg,#fff 15%,#ffb4e0 40%,#ffb36b 65%,#fff 90%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;animation:pkshine 7s linear infinite}
-.eyebrow{font:400 10px var(--px);letter-spacing:.24em;color:var(--teal)}
-.hero:after{display:none}
-.status,#tip{background:#0b0f1fcc;color:#e9edff!important;border:1px solid var(--edge);border-radius:14px;box-shadow:0 10px 30px #0008;font:400 12px/1.6 var(--px)}
-#tip:after{color:var(--mag)}
-.game:before,.side .panel:before{height:2px;background:linear-gradient(90deg,transparent,var(--mag),var(--org),var(--vio),transparent);filter:drop-shadow(0 0 8px var(--mag))}
-.side h3,.team h3{font:400 11px var(--px);letter-spacing:.22em;color:#ffffff99}
-#turn{font:400 clamp(16px,3.4vw,24px) var(--disp)!important;letter-spacing:.06em;text-transform:uppercase;color:#fff!important}
-.hero,.game,.side .panel{animation:pkrise .9s cubic-bezier(.2,.8,.2,1) both}
-.game{animation-delay:.1s}.side .panel:nth-child(1){animation-delay:.22s}.side .panel:nth-child(2){animation-delay:.34s}
+/* Encabezado de partida: compacto, el tablero va primero */
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:none;backdrop-filter:none}
+.hero:after,.eyebrow{display:none}
+.hero h1{font:800 clamp(1.75rem,5vw,2.5rem)/1 var(--disp);letter-spacing:.01em;color:var(--ink);text-shadow:none}
+.hero p{display:none;margin:6px 0 0;max-width:60ch;color:var(--ink2);font-size:1rem;line-height:1.5}
+@media(min-width:900px){.hero p{display:block}}
+.status{background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0;box-shadow:none;font:600 .9375rem var(--px)}
 
-/* Relojes y tablero */
-.clock{background:#ffffff0d;color:#fff;border:1px solid var(--edge);border-radius:14px;font:400 18px var(--px)}
-.clock small{font:400 9px var(--px);letter-spacing:.2em;color:#ffffff88}
-.clock:before{background:#ffffff1a;box-shadow:none}
-.clock.active{background:#2dd4bf1a;color:#fff;border-color:var(--teal);box-shadow:0 0 30px #2dd4bf55;transform:none}
-#board3d{border:1px solid var(--edge);border-radius:20px;box-shadow:0 0 60px #8b5cf633,0 30px 70px #000c}
-.hintdrag{background:#05060dcc;color:#fff;border:1px solid var(--edge);backdrop-filter:blur(8px);font:400 10px var(--px);letter-spacing:.12em;text-transform:uppercase}
+/* Paneles: planos, con profundidad real (desplazamiento + desenfoque) */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 28px #0006;backdrop-filter:none}
+.game:before,.side .panel:before{display:none}
+.side h3,.team h3{font:700 .8125rem/1.3 var(--px);letter-spacing:.04em;color:var(--ink2);text-transform:none}
+#turn{font:800 1.5rem/1 var(--disp)!important;letter-spacing:.02em;color:var(--ink)!important}
+.bar{border-bottom-color:var(--line)}
 
-/* Botones píldora */
-.controls .btn,.controls select,.btn,select{background:#ffffff0f;color:#fff;border:1px solid var(--edge);border-radius:99px;box-shadow:none;font:400 11px var(--px);letter-spacing:.1em;text-transform:uppercase;backdrop-filter:blur(8px)}
-.controls .btn:hover,.btn:hover,select:hover{background:#ffffff1f;border-color:#ffffff66;color:#fff;transform:translateY(-2px);box-shadow:0 10px 30px #8b5cf655}
-.btn:active{transform:scale(.97);box-shadow:none}
-.primary{background:linear-gradient(100deg,var(--mag),var(--org))!important;border:0!important;color:#fff!important;text-shadow:none!important;box-shadow:0 8px 30px #ff3ea566!important}
-.primary:hover{background:linear-gradient(100deg,var(--mag),var(--org))!important;filter:brightness(1.12)}
-option{background:#0b0f1f;color:#fff}
+/* Gesto firma: el tiempo es una barra de vida */
+.clock{position:relative;min-width:112px;padding:8px 12px 18px;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:800 1.5rem/1 var(--disp);font-variant-numeric:tabular-nums}
+.clock small{display:block;margin-bottom:4px;font:600 .75rem/1.2 var(--px);letter-spacing:0;color:var(--ink2)}
+.clock:before,.clock:after{content:"";position:absolute;left:12px;bottom:7px;height:5px;border-radius:3px}
+.clock:before{right:12px;background:var(--night);box-shadow:none}
+.clock:after{width:calc((100% - 24px)*var(--hp,1));background:var(--ok);transition:width .9s linear,background .3s}
+.clock[data-hp=mid]:after{background:var(--warn)}.clock[data-hp=low]:after{background:var(--bad)}
+.clock.active{background:#1f2866;color:var(--ink);border-color:var(--ultra);box-shadow:0 6px 16px #0008;transform:none}
 
-/* Equipos y ventanas */
-.tabs button{background:#ffffff0a;border:1px solid var(--edge);border-radius:99px;color:#ffffffaa;font:400 10px var(--px)}
-.tabs .active{background:linear-gradient(100deg,var(--mag),var(--org));color:#fff;border-color:transparent}.tabs .active:before{content:""}
-.mon{background:#ffffff0d;border:1px solid var(--edge);border-radius:16px;box-shadow:none;transition:transform .2s,border-color .2s,box-shadow .2s}
-.mon:hover{transform:translateY(-3px);border-color:var(--vio);box-shadow:0 12px 30px #8b5cf644}
-.mon b{color:#fff}.mon small{color:#ffffff88}.mon small.dexno{color:var(--org)}
-.mon em{background:#ffffff14;color:var(--teal);border:1px solid var(--edge)}
-.overlay{background:#03040bd9;backdrop-filter:blur(8px)}
-.setup{background:#0a0e1ee6;backdrop-filter:blur(20px);border:1px solid var(--edge);border-radius:26px;box-shadow:0 40px 120px #000,0 0 80px #8b5cf633}
-.setup:before{background:none;border-bottom:1px solid var(--edge);color:#ffffff99;font:400 10px var(--px);letter-spacing:.2em}
-.setup h2{font:400 clamp(26px,6vw,40px) var(--disp);letter-spacing:.05em;text-transform:uppercase;color:#fff;text-shadow:none}
-.team{background:#ffffff08;border:1px solid var(--edge);border-radius:18px}
-.team:first-child{border-top:2px solid var(--mag)}.team:last-child{border-top:2px solid var(--vio)}
-.footer{font:400 9px var(--px);letter-spacing:.2em;color:#ffffff55}
+/* Tablero */
+#board3d{border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 32px #0008}
+.hintdrag{background:#0b0f24e6;color:var(--ink2);border:1px solid var(--line);font:500 .75rem var(--px);letter-spacing:0;text-transform:none}
 
-/* Pantalla de entrada cinematográfica */
-#intro{background:radial-gradient(ellipse 70% 50% at 25% 15%,#6d28d955,transparent 60%),radial-gradient(ellipse 60% 45% at 80% 75%,#ff3ea544,transparent 60%),radial-gradient(ellipse 50% 40% at 50% 110%,#ff8a3d44,transparent 60%),#05060def}
+/* Controles: botones estándar de 44 px */
+.controls .btn,.controls select,.btn,select{min-height:44px;padding:0 18px;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:999px;box-shadow:none;backdrop-filter:none;font:600 .9375rem var(--px);letter-spacing:0;text-transform:none;text-shadow:none;transition:background .15s,border-color .15s,transform .1s}
+.controls .btn:hover,.btn:hover,select:hover{background:#232d6b;border-color:#4a5ab0;color:var(--ink);transform:none;box-shadow:none}
+.btn:active{transform:scale(.98)}
+.primary{background:var(--poke)!important;color:#fff!important;border:1px solid #a82716!important;text-shadow:none!important;box-shadow:0 6px 16px #d6341f55!important}
+.primary:hover{background:var(--poke-h)!important;color:#fff!important;filter:none}
+option{background:var(--surface);color:var(--ink)}
+
+/* Equipos: lista plana, sin tarjetas dentro de tarjetas */
+.tabs button{min-height:44px;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink2);font:600 .9375rem var(--px);letter-spacing:0}
+.tabs .active:before{content:none}
+#tabw.active{background:var(--poke);border-color:#a82716;color:#fff}
+#tabb.active{background:var(--great);border-color:#1f4aa6;color:#fff}
+.mon{display:flex;align-items:center;gap:12px;padding:8px 2px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);transition:none}
+.mon:last-child{border-bottom:0}
+.mon:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.mon b{color:var(--ink);font:700 1rem var(--px)}
+.mon small{color:var(--ink2);font:500 .8125rem var(--px)}
+.mon small.dexno{margin-top:2px;color:var(--ink3);font:600 .75rem var(--px);font-variant-numeric:tabular-nums}
+.mon img{width:48px;height:48px;padding:4px;border:2px solid var(--line);border-radius:50%;background:radial-gradient(circle,#fff 0 55%,transparent 56%),linear-gradient(var(--poke) 0 46%,var(--night) 46% 54%,#fff 54%)}
+.mon em{margin-left:auto;padding:3px 8px;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--ink2);font:700 .75rem var(--px)}
+.log div{color:var(--ink)}.muted{color:var(--ink2)}
+#tip{margin:8px 0 0;padding:12px 14px;background:var(--raise);color:var(--ink)!important;border:1px solid var(--line);border-radius:10px;box-shadow:none;font:500 .9375rem/1.5 var(--px)}
+#tip:after{content:none}
+
+/* Ventanas */
+.overlay{background:#060918ee;backdrop-filter:none}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px #000c;backdrop-filter:none}
+.setup:before,.setup:after{display:none}
+.setup h2{font:800 2rem/1 var(--disp);letter-spacing:.01em;color:var(--ink);text-shadow:none}
+.setup p{color:var(--ink2)}
+.team{background:var(--night);border:1px solid var(--line);border-radius:14px}
+.team:first-child,.team:last-child{border-top:1px solid var(--line)}
+.team:first-child h3{color:#ff9a8e}.team:last-child h3{color:#9bb9ff}
+.team:first-child h3:before,.team:last-child h3:before{content:none}
+.pick label,.setupfoot label{color:var(--ink)}
+.footer{font:500 .8125rem var(--px);letter-spacing:0;color:var(--ink3)}
+
+/* Pantalla de entrada: un solo momento de movimiento (título, texto y botón en secuencia) */
+@keyframes pkrise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#intro{background:radial-gradient(ellipse 80% 55% at 50% 0%,#27338a,transparent 70%),var(--night)}
 #intro:before,#intro:after{display:none}
-.introcard{background:none;border:0;box-shadow:none}
-.introcard h1{font-size:clamp(54px,17vw,170px);line-height:.9;animation:pkshine 7s linear infinite,pkrise 1.2s cubic-bezier(.2,.8,.2,1) both}
-.introcard p{color:#ffffffaa;font:400 12px/1.8 var(--px);max-width:46ch;margin-inline:auto}
-.introball{box-shadow:inset -10px -10px 0 #0002,0 0 60px #ff3ea5aa,0 0 120px #8b5cf666}
-.introenter{background:#ffffff12;border:1px solid #ffffff55;border-radius:99px;color:#fff;font:400 12px var(--px);letter-spacing:.24em;padding:18px 32px;backdrop-filter:blur(10px);box-shadow:0 0 40px #ff3ea544;animation:none;transition:background .2s,transform .2s}
-.introenter:hover{background:linear-gradient(100deg,var(--mag),var(--org));border-color:transparent;transform:scale(1.05)}
+.introcard{z-index:2;max-width:34rem;background:none;border:0;box-shadow:none}
+.introcard h1{font:900 clamp(3.25rem,15vw,6rem)/.88 var(--disp);letter-spacing:.005em;text-transform:uppercase;color:#fff;text-shadow:0 6px 24px #0009;animation:pkrise 1s cubic-bezier(.16,1,.3,1) both}
+.introcard p{max-width:44ch;margin:16px auto 28px;color:var(--ink2);font:400 1.0625rem/1.55 var(--px);animation:pkrise 1s .12s cubic-bezier(.16,1,.3,1) both}
+.introball{width:96px;height:96px;border:5px solid var(--night);box-shadow:0 14px 24px #0008}
+.introenter{min-height:52px;padding:0 32px;background:var(--poke);color:#fff;border:1px solid #a82716;border-radius:999px;box-shadow:0 8px 20px #d6341f66;font:700 1.0625rem var(--px);letter-spacing:0;animation:pkrise 1s .24s cubic-bezier(.16,1,.3,1) both;transition:background .15s}
+.introenter:hover{background:var(--poke-h);transform:none}
 
-/* Dock flotante (música y pantalla completa) y modo juego */
-.fxdock{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;gap:8px}
-.fxdock button,.fsbtn{width:46px;height:46px;border-radius:50%;border:1px solid var(--edge);background:#0a0e1ecc;backdrop-filter:blur(12px);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 10px 30px #0009;transition:transform .15s,box-shadow .15s}
-.fxdock button:hover,.fsbtn:hover{transform:translateY(-3px);box-shadow:0 12px 34px #8b5cf688}
-.fxdock button[aria-pressed=false]{opacity:.55}
-.fsbtn{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px}
-.fsbar{display:none;position:absolute;left:0;right:0;top:0;z-index:4;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#05060dee,transparent);color:#fff;font:400 12px var(--px)}
-.fsbar b{font:400 20px var(--disp);letter-spacing:.06em;text-transform:uppercase;margin-right:auto}
-.fsbar button{border:1px solid var(--edge);background:#ffffff14;color:#fff;border-radius:99px;padding:8px 14px;font:400 11px var(--px)}
+/* Botones flotantes con iconos SVG propios (música, pantalla completa, modo juego) */
+.fxdock{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;gap:10px}
+.fxdock button,.fsbtn{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--raise);color:var(--ink);font-size:0;cursor:pointer;box-shadow:0 6px 16px #0008;backdrop-filter:none;transition:background .15s}
+.fxdock button:hover,.fsbtn:hover{background:#232d6b;transform:none}
+.fxdock button:before,.fsbtn:before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.fxdock button[aria-pressed=false]{opacity:1}
+#fxSound{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E")}
+#fxSound[aria-pressed=false]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4z'/%3E%3Cpath d='m16 9 5 6m0-6-5 6'/%3E%3C/svg%3E");color:var(--ink2)}
+#fxFull{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
+.fsbtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E");position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px}
+.fsbar{display:none;position:absolute;left:0;right:0;top:0;z-index:4;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 14px 24px;background:linear-gradient(#0b0f24f2,transparent);color:var(--ink);font:600 .9375rem var(--px)}
+.fsbar b{margin-right:auto;font:800 1.5rem/1 var(--disp)}
+.fsbar button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--ink);font:600 .9375rem var(--px)}
+#fsX{font-size:0}#fsX:after{content:"Salir";font-size:.9375rem}
 #board3d.isfs{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:60}
 #board3d.isfs .fsbar{display:flex}#board3d.isfs .fsbtn,#board3d.isfs .hintdrag{display:none}
 body.gamemode{overflow:hidden}body.gamemode .overlay{z-index:95!important}
-@media(max-width:540px){.introcard h1{font-size:clamp(48px,19vw,90px)}}
+@media(max-width:540px){.hero{padding:12px 14px}.clock{min-width:96px}}
