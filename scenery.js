@@ -1,10 +1,11 @@
 // scenery.js · Entorno 3D + HUD Pokédex. app.js llama a enhance(scene) al terminar init().
+// Versión liviana: menos polígonos (copas de árboles ~4x más ligeras) y menos instancias, mismo aspecto.
 import * as THREE from 'https://esm.sh/three@0.160.0';
 
 const R=(()=>{let s=11;return()=>(s=s*16807%2147483647)/2147483647})();
 const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:1,...o});
 const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
-const clouds=[],grass=[],balls=[],wild=[];let petals=null,cam=null;
+const clouds=[],grass=[],balls=[],wild=[],RX=new THREE.Vector3();let petals=null,cam=null;
 const nearLake=(x,z,r)=>Math.hypot(x-17,z+13)<r;
 
 export function enhance(scene){
@@ -19,22 +20,22 @@ export function enhance(scene){
 
  // Suelo: la textura se repite (antes se estiraba una sola vez sobre 600 unidades)
  const vg=scene.children.find(o=>o.geometry?.parameters?.width===600);
- if(vg){const t=vg.material.map.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(160,160);t.anisotropy=8;t.needsUpdate=true;vg.material.map=t}
+ if(vg){const t=vg.material.map.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(160,160);t.anisotropy=4;t.needsUpdate=true;vg.material.map=t}
 
  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3();
  const tmp=new THREE.Color(),hsl=(h,s,l)=>tmp.setHSL(h,s,l,THREE.SRGBColorSpace);
 
  // Manchas de pradera (claras/oscuras) que rompen la uniformidad del suelo
- const patches=new THREE.InstancedMesh(new THREE.CircleGeometry(1,14),mat(0xffffff,{transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),110);
+ const patches=new THREE.InstancedMesh(new THREE.CircleGeometry(1,12),mat(0xffffff,{transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),60);
  q.setFromEuler(e.set(-Math.PI/2,0,0));
- for(let i=0;i<110;i++){const a=R()*6.283,d=7+R()*50,s=2+R()*6;m4.compose(P.set(Math.cos(a)*d,-.335,Math.sin(a)*d),q,S.set(s*1.4,s,1));patches.setMatrixAt(i,m4);patches.setColorAt(i,hsl(.2+R()*.14,.5,.18+R()*.22))}
+ for(let i=0;i<60;i++){const a=R()*6.283,d=7+R()*50,s=2+R()*6;m4.compose(P.set(Math.cos(a)*d,-.335,Math.sin(a)*d),q,S.set(s*1.4,s,1));patches.setMatrixAt(i,m4);patches.setColorAt(i,hsl(.2+R()*.14,.5,.18+R()*.22))}
  patches.frustumCulled=false;scene.add(patches);
 
  // Montañas: se retiran las antiguas y se crean picos irregulares con textura de color por altura
  scene.children.filter(o=>o.isGroup&&o.position.y===-.36&&o.children[0]?.geometry?.type==='ConeGeometry').forEach(o=>scene.remove(o));
  const green=new THREE.Color(0x3f7a47),rock=new THREE.Color(0x6f7f8f),snow=new THREE.Color(0xf4f8f6);
  const mountain=(x,z,h,r,snowy)=>{
-  const seg=12,rings=8,verts=[],colors=[],indices=[],seed=Math.abs(Math.sin(x*12.7+z*4.1))*1000;
+  const seg=10,rings=6,verts=[],colors=[],indices=[],seed=Math.abs(Math.sin(x*12.7+z*4.1))*1000;
   for(let j=0;j<=rings;j++){
    const t=j/rings,y=-h/2+h*t;
    for(let i=0;i<seg;i++){
@@ -60,7 +61,7 @@ export function enhance(scene){
  // Muralla montañosa continua DENTRO del cielo (radio < 95) y alta (22–44): tapa todo el horizonte vacío.
  // Perfil en pendiente: falda verde → roca → cresta con nieve.
  {
-  const seg=240,verts=[],colors=[],indices=[],c1=new THREE.Color(0x2f5d3a),c2=new THREE.Color(0x5d6f72),c3=new THREE.Color(0x8a979b),c4=new THREE.Color(0xeef3f2);
+  const seg=160,verts=[],colors=[],indices=[],c1=new THREE.Color(0x2f5d3a),c2=new THREE.Color(0x5d6f72),c3=new THREE.Color(0x8a979b),c4=new THREE.Color(0xeef3f2);
   const prof=[[56,0],[62,.42],[68,1],[84,0]];
   for(let i=0;i<seg;i++){
    const a=i/seg*Math.PI*2,h=34+Math.sin(a*7+1.1)*6+Math.sin(a*13-.7)*3.5+Math.cos(a*3)*4+Math.sin(a*31)*2+Math.sin(a*57+2)*1.2;
@@ -82,7 +83,7 @@ export function enhance(scene){
  const broad=(n,d0,d1,s0,s1)=>{
   const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.22,2.5,7),mat(0x765039),n),
    branches=new THREE.InstancedMesh(new THREE.CylinderGeometry(.055,.09,1.15,6),mat(0x765039),n*3),
-   leaves=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),mat(0xffffff,{flatShading:true}),n*7);
+   leaves=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),mat(0xffffff,{flatShading:true}),n*7);
   let tc=0,bc=0,lc=0;
   for(let i=0;i<n*5&&tc<n;i++){
    const a=R()*Math.PI*2,d=d0+R()*(d1-d0),x=Math.cos(a)*d,z=Math.sin(a)*d;
@@ -106,10 +107,10 @@ export function enhance(scene){
   trunks.count=tc;branches.count=bc;leaves.count=lc;
   [trunks,branches,leaves].forEach(im=>{im.frustumCulled=false;scene.add(im)});
  };
- broad(76,14,26,.82,1.47);  // bosque cercano
- broad(70,28,48,1.5,2.7);   // bosque lejano, más grande, para dar profundidad
+ broad(56,14,26,.82,1.47);  // bosque cercano
+ broad(30,28,48,1.5,2.7);   // bosque lejano, más grande, para dar profundidad
 
- // Pinos: cinturón denso entre el valle y las montañas
+ // Pinos: cinturón entre el valle y las montañas
  const pines=(n,d0,d1,s0,s1)=>{
   const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.11,.55,6),mat(0x5b3d28),n),
    lo=new THREE.InstancedMesh(new THREE.ConeGeometry(.62,1.15,8),mat(0xffffff,{flatShading:true}),n),
@@ -123,18 +124,18 @@ export function enhance(scene){
   }
   [tr,lo,up].forEach(im=>{im.count=k;im.frustumCulled=false;scene.add(im)});
  };
- pines(240,26,44,1.3,3);
+ pines(150,26,44,1.3,3);
 
  // Matorrales, rocas y matas de hierba
- const shrubs=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),mat(0xffffff,{flatShading:true}),95),
-  stones=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,1),mat(0x77796d),68),
-  tufts=new THREE.InstancedMesh(new THREE.ConeGeometry(.065,.36,5),mat(0xffffff,{flatShading:true}),520);
- for(let i=0;i<95;i++){const a=R()*6.283,d=10.5+R()*15,sc=.35+R()*.42;
+ const shrubs=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),mat(0xffffff,{flatShading:true}),70),
+  stones=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),mat(0x77796d),40),
+  tufts=new THREE.InstancedMesh(new THREE.ConeGeometry(.065,.36,5),mat(0xffffff,{flatShading:true}),300);
+ for(let i=0;i<70;i++){const a=R()*6.283,d=10.5+R()*15,sc=.35+R()*.42;
   m4.compose(P.set(Math.cos(a)*d,-.22+sc*.25,Math.sin(a)*d),q.setFromEuler(e.set(R()*.15,R()*6,R()*.15)),S.set(sc*1.35,sc*.75,sc));
   shrubs.setMatrixAt(i,m4);shrubs.setColorAt(i,hsl(.25+R()*.1,.48,.2+R()*.13))}
- for(let i=0;i<68;i++){const a=R()*6.283,d=11+R()*16,sc=.14+R()*.38;
+ for(let i=0;i<40;i++){const a=R()*6.283,d=11+R()*16,sc=.14+R()*.38;
   m4.compose(P.set(Math.cos(a)*d,-.22+sc*.18,Math.sin(a)*d),q.setFromEuler(e.set(R()*.2,R()*6,R()*.2)),S.set(sc*1.35,sc*.72,sc));stones.setMatrixAt(i,m4)}
- for(let i=0;i<520;i++){const a=R()*6.283,d=7.5+R()*31,sc=.45+R()*.85;
+ for(let i=0;i<300;i++){const a=R()*6.283,d=7.5+R()*31,sc=.45+R()*.85;
   m4.compose(P.set(Math.cos(a)*d,-.12+sc*.16,Math.sin(a)*d),q.setFromEuler(e.set((R()-.5)*.24,R()*6,(R()-.5)*.24)),S.set(sc*.8,sc,sc*.8));
   tufts.setMatrixAt(i,m4);tufts.setColorAt(i,hsl(.23+R()*.13,.48,.24+R()*.17))}
  [shrubs,stones,tufts].forEach(im=>{im.frustumCulled=false;scene.add(im)});
@@ -150,9 +151,9 @@ export function enhance(scene){
  });
 
  // Flores
- const pal=[0xff5a5a,0xffd84a,0xffffff,0x7aa8ff,0xff8fd0],fl=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,6,5),mat(0xffffff),160);
+ const pal=[0xff5a5a,0xffd84a,0xffffff,0x7aa8ff,0xff8fd0],fl=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,6,5),mat(0xffffff),120);
  let f=0;
- for(let i=0;i<600&&f<160;i++){const a=R()*6.283,d=9.5+R()*12,x=Math.cos(a)*d,z=Math.sin(a)*d;if(nearLake(x,z,8))continue;
+ for(let i=0;i<600&&f<120;i++){const a=R()*6.283,d=9.5+R()*12,x=Math.cos(a)*d,z=Math.sin(a)*d;if(nearLake(x,z,8))continue;
   m4.compose(P.set(x,-.28,z),q.identity(),S.setScalar(.8+R()*.6));fl.setMatrixAt(f,m4);fl.setColorAt(f,tmp.set(pal[f%5]));f++}
  fl.count=f;fl.frustumCulled=false;scene.add(fl);
 
@@ -177,7 +178,7 @@ export function enhance(scene){
  });
 
  // Pétalos y nubes
- const n=140,pa=new Float32Array(n*3);
+ const n=80,pa=new Float32Array(n*3);
  for(let i=0;i<n;i++){pa[i*3]=(R()-.5)*44;pa[i*3+1]=.5+R()*9;pa[i*3+2]=(R()-.5)*44}
  petals=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pa,3)),new THREE.PointsMaterial({color:0xffc4d6,size:.16,transparent:true,opacity:.85,depthWrite:false}));
  petals.frustumCulled=false;scene.add(petals);
@@ -222,7 +223,7 @@ function tick(now){
   if(w.s==='walk'){
    const dx=w.tx-w.x,dz=w.tz-w.z,d=Math.hypot(dx,dz);
    if(d<.15){w.s='idle';w.t=.5}else{w.x+=dx/d*.9*dt;w.z+=dz/d*.9*dt;
-    if(cam){const rx=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion);w.face=(dx*rx.x+dz*rx.z)>0?-1:1}}
+    if(cam){RX.set(1,0,0).applyQuaternion(cam.quaternion);w.face=(dx*RX.x+dz*RX.z)>0?-1:1}}
    hop=Math.abs(Math.sin(t*8+w.ph))*.1;sy=1+Math.sin(t*16+w.ph)*.04;
   }else{
    w.t-=dt;
